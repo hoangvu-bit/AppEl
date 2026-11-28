@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "source": "TOEIC Standard Curated Decks (TSL / 600 Essential TOEIC Themes)",
+  "totalDecks": 10,
+  "totalWords": 359,
+  "decks": [
+    {
+      "id": "toeic_contracts",
+      "category": "toeic",
+      "title": "TOEIC 01: Hợp đồng & Thỏa thuận",
+      "subtitle": "Điều khoản, ký kết, gia hạn và đàm phán",
+      "level": "B1-B2",
+      "icon": "description",
+      "file": "toeic_01_contracts.json",
+      "wordCount": 32
+    },
+    {
+      "id": "toeic_office_meetings",
+      "category": "toeic",
+      "title": "TOEIC 02: Văn phòng & Họp hành",
+      "subtitle": "Lịch họp, thông báo, điều phối công việc hằng ngày",
+      "level": "A2-B2",
+      "icon": "meeting_room",
+      "file": "toeic_02_office_meetings.json",
+      "wordCount": 39
+    },
+    {
+      "id": "toeic_hr_recruiting",
+      "category": "toeic",
+      "title": "TOEIC 03: Nhân sự & Tuyển dụng",
+      "subtitle": "Ứng tuyển, phỏng vấn, phúc lợi và đánh giá năng lực",
+      "level": "A2-B2",
+      "icon": "groups",
+      "file": "toeic_03_hr_recruiting.json",
+      "wordCount": 38
+    },
+    {
+      "id": "toeic_marketing_sales",
+      "category": "toeic",
+      "title": "TOEIC 04: Tiếp thị & Bán hàng",
+      "subtitle": "Chiến dịch quảng bá, khách hàng mục tiêu và doanh số",
+      "level": "A2-B2",
+      "icon": "campaign",
+      "file": "toeic_04_marketing_sales.json",
+      "wordCount": 38
+    },
+    {
+      "id": "toeic_finance_accounting",
+      "category": "toeic",
+      "title": "TOEIC 05: Tài chính & Kế toán",
+      "subtitle": "Ngân sách, hóa đơn, kiểm toán và báo cáo tài chính",
+      "level": "B1-B2",
+      "icon": "account_balance",
+      "file": "toeic_05_finance_accounting.json",
+      "wordCount": 35
+    },
+    {
+      "id": "toeic_logistics_shipping",
+      "category": "toeic",
+      "title": "TOEIC 06: Vận chuyển & Kho vận",
+      "subtitle": "Giao nhận, tồn kho, hải quan và chuỗi cung ứng",
+      "level": "A2-B2",
+      "icon": "local_shipping",
+      "file": "toeic_06_logistics_shipping.json",
+      "wordCount": 34
+    },
+    {
+      "id": "toeic_customer_warranty",
+      "category": "toeic",
+      "title": "TOEIC 07: Khách hàng & Bảo hành",
+      "subtitle": "Chăm sóc khách hàng, đổi trả, khiếu nại và bảo hành",
+      "level": "A2-B2",
+      "icon": "support_agent",
+      "file": "toeic_07_customer_warranty.json",
+      "wordCount": 34
+    },
+    {
+      "id": "toeic_travel_hotels",
+      "category": "toeic",
+      "title": "TOEIC 08: Công tác & Khách sạn",
+      "subtitle": "Lịch trình bay, đặt phòng, dịch vụ lưu trú và sân bay",
+      "level": "A2-B2",
+      "icon": "flight_takeoff",
+      "file": "toeic_08_travel_hotels.json",
+      "wordCount": 34
+    },
+    {
+      "id": "toeic_it_technology",
+      "category": "toeic",
+      "title": "TOEIC 09: Công nghệ & Hệ thống IT",
+      "subtitle": "Phần mềm, dữ liệu, bảo mật và vận hành hệ thống văn phòng",
+      "level": "A2-B2",
+      "icon": "computer",
+      "file": "toeic_09_it_technology.json",
+      "wordCount": 39
+    },
+    {
+      "id": "toeic_manufacturing_quality",
+      "category": "toeic",
+      "title": "TOEIC 10: Sản xuất & Chất lượng",
+      "subtitle": "Nhà máy, dây chuyền, kiểm định và an toàn lao động",
+      "level": "B1-B2",
+      "icon": "precision_manufacturing",
+      "file": "toeic_10_manufacturing_quality.json",
+      "wordCount": 36
+    }
+  ]
+}

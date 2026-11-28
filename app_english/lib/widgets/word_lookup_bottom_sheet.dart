@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/app_models.dart';
 import '../services/dictionary_service.dart';
-import 'flippable_context_card.dart';
 
 class WordLookupBottomSheet extends StatefulWidget {
   final WordDefinition definition;
@@ -235,68 +234,10 @@ class _WordLookupBottomSheetState extends State<WordLookupBottomSheet> {
                       ),
                     ),
 
-                    // Trích xuất câu ngữ cảnh trong bài báo (Hỗ trợ Lật 3D xem bản dịch tiếng Việt)
-                    if (def.contextSentence.isNotEmpty) ...[
+                    // KHU VỰC VÍ DỤ MINH HỌA (DÒNG TRÊN: TIẾNG ANH NGẮN GỌN HIGHLIGHT - DÒNG DƯỚI: DỊCH TIẾNG VIỆT KÈM ICON)
+                    if (def.exampleEn.isNotEmpty || def.contextSentence.isNotEmpty) ...[
                       const SizedBox(height: 14),
-                      FlippableContextCard(
-                        sentenceEn: def.contextSentence,
-                        sentenceVi: def.exampleVi.isNotEmpty ? def.exampleVi : null,
-                        targetWord: def.word,
-                      ),
-                    ],
-
-                    // Câu ví dụ bổ sung (nếu có và khác câu ngữ cảnh)
-                    if (def.exampleEn.isNotEmpty && def.exampleEn != def.contextSentence) ...[
-                      const SizedBox(height: 14),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF0FDF4),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFFBBF7D0)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: const [
-                                Icon(Icons.lightbulb_outline_rounded, size: 16, color: Color(0xFF16A34A)),
-                                SizedBox(width: 6),
-                                Text(
-                                  'VÍ DỤ MINH HỌA',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                    color: Color(0xFF16A34A),
-                                    letterSpacing: 0.8,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              def.exampleEn,
-                              style: const TextStyle(
-                                fontSize: 14.5,
-                                color: Color(0xFF1F2937),
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            if (def.exampleVi.isNotEmpty) ...[
-                              const SizedBox(height: 4),
-                              Text(
-                                def.exampleVi,
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  color: Colors.grey.shade700,
-                                  fontStyle: FontStyle.italic,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
+                      _buildExampleBox(def),
                     ],
 
                     const SizedBox(height: 12),
@@ -344,6 +285,140 @@ class _WordLookupBottomSheetState extends State<WordLookupBottomSheet> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// Khu vực hiển thị câu ví dụ ngắn 6-12 từ:
+  /// - Dòng trên: Tiếng Anh ngắn gọn, highlight từ đang tra cứu
+  /// - Dòng dưới: Bản dịch tiếng Việt kèm icon dịch thuật
+  Widget _buildExampleBox(WordDefinition def) {
+    final exampleEn = def.exampleEn.isNotEmpty ? def.exampleEn : def.contextSentence;
+    final exampleVi = def.exampleVi;
+    if (exampleEn.trim().isEmpty) return const SizedBox.shrink();
+
+    final cleanTarget = def.word.replaceAll(RegExp(r"[^a-zA-Z0-9]"), "").toLowerCase();
+    final words = exampleEn.split(' ');
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0FDF4),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFBBF7D0), width: 1.2),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0615803D),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFDCFCE7),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.lightbulb_outline_rounded, size: 15, color: Color(0xFF15803D)),
+              ),
+              const SizedBox(width: 8),
+              const Text(
+                'CÂU VÍ DỤ MINH HỌA',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF15803D),
+                  letterSpacing: 0.8,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFDCFCE7),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFF86EFAC)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: const [
+                    Icon(Icons.check_circle_rounded, size: 12, color: Color(0xFF15803D)),
+                    SizedBox(width: 4),
+                    Text(
+                      'Chuẩn ngữ cảnh',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF15803D),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          // Dòng trên: Câu ví dụ tiếng Anh ngắn gọn, làm nổi bật từ đang tra
+          RichText(
+            text: TextSpan(
+              style: const TextStyle(
+                fontSize: 14.5,
+                color: Color(0xFF1E293B),
+                height: 1.5,
+                fontStyle: FontStyle.italic,
+              ),
+              children: words.map((w) {
+                final cleanW = w.replaceAll(RegExp(r"[^a-zA-Z0-9]"), "").toLowerCase();
+                final isMatch = cleanW == cleanTarget ||
+                    (cleanTarget.length >= 4 && cleanW.startsWith(cleanTarget));
+                return TextSpan(
+                  text: '$w ',
+                  style: TextStyle(
+                    fontWeight: isMatch ? FontWeight.w800 : FontWeight.w500,
+                    color: isMatch ? const Color(0xFF15803D) : const Color(0xFF1E293B),
+                    backgroundColor: isMatch ? const Color(0xFFDCFCE7) : Colors.transparent,
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+
+          // Dòng dưới: Bản dịch tiếng Việt kèm icon dịch thuật nhỏ
+          if (exampleVi.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            const Divider(height: 1, color: Color(0xFFDCFCE7)),
+            const SizedBox(height: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 2),
+                  child: Icon(Icons.translate_rounded, size: 14, color: Color(0xFF16A34A)),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    exampleVi,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      color: Colors.grey.shade800,
+                      height: 1.4,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }

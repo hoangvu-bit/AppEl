@@ -1,0 +1,212 @@
+{
+  "deck": {
+    "id": "basic_advanced_modifiers",
+    "category": "basic",
+    "title": "Cơ bản 03: Tính từ & Trạng từ học thuật (P2)",
+    "subtitle": "Mở rộng diễn đạt chính xác trong đọc hiểu báo chí",
+    "level": "B1-C1",
+    "icon": "auto_awesome",
+    "file": "basic_03_advanced_modifiers.json",
+    "wordCount": 18
+  },
+  "words": [
+    {
+      "id": "basic_advanced_modifiers_001",
+      "deckId": "basic_advanced_modifiers",
+      "word": "successfully",
+      "ipa": "/səkˈsesfəli/",
+      "pos": "adverb",
+      "meaningVi": "một cách thành công",
+      "exampleEn": "You successfully matched every word pair before the timer ended.",
+      "exampleVi": "Bạn đã ghép thành công mọi cặp từ trước khi hết giờ.",
+      "level": "B1"
+    },
+    {
+      "id": "basic_advanced_modifiers_002",
+      "deckId": "basic_advanced_modifiers",
+      "word": "prospectively",
+      "ipa": "/prəˈspektɪvli/",
+      "pos": "adverb",
+      "meaningVi": "có triển vọng, hướng tới tương lai",
+      "exampleEn": "Planners reviewed city growth prospectively for the next decade.",
+      "exampleVi": "Các nhà quy hoạch đánh giá triển vọng phát triển đô thị thập kỷ tới.",
+      "level": "C1"
+    },
+    {
+      "id": "basic_advanced_modifiers_003",
+      "deckId": "basic_advanced_modifiers",
+      "word": "uncomfortable",
+      "ipa": "/ʌnˈkʌmftəbl/",
+      "pos": "adjective",
+      "meaningVi": "không thoải mái",
+      "exampleEn": "Take a short break if your eyes feel tired or uncomfortable.",
+      "exampleVi": "Hãy nghỉ giải lao ngắn nếu mắt bạn cảm thấy mỏi hoặc khó chịu.",
+      "level": "B1"
+    },
+    {
+      "id": "basic_advanced_modifiers_004",
+      "deckId": "basic_advanced_modifiers",
+      "word": "relatively",
+      "ipa": "/ˈrelətɪvli/",
+      "pos": "adverb",
+      "meaningVi": "tương đối",
+      "exampleEn": "Relaxed mode offers a relatively generous time limit.",
+      "exampleVi": "Chế độ Thư giãn mang lại giới hạn thời gian tương đối thoải mái.",
+      "level": "B2"
+    },
+    {
+      "id": "basic_advanced_modifiers_005",
+      "deckId": "basic_advanced_modifiers",
+      "word": "regularly",
+      "ipa": "/ˈreɡjələrli/",
+      "pos": "adverb",
+      "meaningVi": "đều đặn, thường xuyên",
+      "exampleEn": "Students who read regularly expand their fluency quickly.",
+      "exampleVi": "Học sinh đọc đều đặn sẽ cải thiện độ trôi chảy nhanh chóng.",
+      "level": "B1"
+    },
+    {
+      "id": "basic_advanced_modifiers_006",
+      "deckId": "basic_advanced_modifiers",
+      "word": "significantly",
+      "ipa": "/sɪɡˈnɪfɪkəntli/",
+      "pos": "adverb",
+      "meaningVi": "một cách đáng kể",
+      "exampleEn": "Audio pronunciation significantly boosts listening recognition.",
+      "exampleVi": "Phát âm âm thanh giúp cải thiện khả năng nhận diện nghe đáng kể.",
+      "level": "B2"
+    },
+    {
+      "id": "basic_advanced_modifiers_007",
+      "deckId": "basic_advanced_modifiers",
+      "word": "substantial",
+      "ipa": "/səbˈstænʃl/",
+      "pos": "adjective",
+      "meaningVi": "đáng kể, phong phú",
+      "exampleEn": "Learners noticed substantial vocabulary growth after one month.",
+      "exampleVi": "Người học nhận thấy vốn từ tăng trưởng đáng kể sau một tháng.",
+      "level": "B2"
+    },
+    {
+      "id": "basic_advanced_modifiers_008",
+      "deckId": "basic_advanced_modifiers",
+      "word": "steepest",
+      "ipa": "/ˈstiːpɪst/",
+      "pos": "adjective",
+      "meaningVi": "dốc nhất, cao nhất",
+      "exampleEn": "Hikers climbed the steepest trail early in the morning.",
+      "exampleVi": "Người leo núi chinh phục con đường dốc nhất vào sáng sớm.",
+      "level": "B2"
+    },
+    {
+      "id": "basic_advanced_modifiers_009",
+      "deckId": "basic_advanced_modifiers",
+      "word": "strongest",
+      "ipa": "/ˈstrɒŋɡɪst/",
+      "pos": "adjective",
+      "meaningVi": "mạnh mẽ nhất",
+      "exampleEn": "Consistent repetition builds the strongest memory pathways.",
+      "exampleVi": "Lặp lại đều đặn tạo nên liên kết trí nhớ mạnh mẽ nhất.",
+      "level": "B1"
+    },
+    {
+      "id": "basic_advanced_modifiers_010",
+      "deckId": "basic_advanced_modifiers",
+      "word": "slightly",
+      "ipa": "/ˈslaɪtli/",
+      "pos": "adverb",
+      "meaningVi": "hơi, một chút",
+      "exampleEn": "Font size can be adjusted slightly larger for comfortable reading.",
+      "exampleVi": "Cỡ chữ có thể chỉnh lớn hơn một chút để đọc thoải mái.",
+      "level": "B1"
+    },
+    {
+      "id": "basic_advanced_modifiers_011",
+      "deckId": "basic_advanced_modifiers",
+      "word": "uncertainty",
+      "ipa": "/ʌnˈsɜːrtnti/",
+      "pos": "noun",
+      "meaningVi": "sự không chắc chắn",
+      "exampleEn": "Clear explanations reduce uncertainty about tricky grammar rules.",
+      "exampleVi": "Giải thích rõ ràng giúp giảm sự băn khoăn về ngữ pháp khó.",
+      "level": "B2"
+    },
+    {
+      "id": "basic_advanced_modifiers_012",
+      "deckId": "basic_advanced_modifiers",
+      "word": "superficial",
+      "ipa": "/ˌsuːpərˈfɪʃl/",
+      "pos": "adjective",
+      "meaningVi": "hời hợt, bề ngoài",
+      "exampleEn": "Avoid superficial skimming when studying key exam terms.",
+      "exampleVi": "Tránh đọc lướt hời hợt khi học các từ khóa trọng tâm cho kỳ thi.",
+      "level": "C1"
+    },
+    {
+      "id": "basic_advanced_modifiers_013",
+      "deckId": "basic_advanced_modifiers",
+      "word": "responsible",
+      "ipa": "/rɪˈspɒnsəbl/",
+      "pos": "adjective",
+      "meaningVi": "chịu trách nhiệm, đáng tin cậy",
+      "exampleEn": "Be responsible with your daily study goals.",
+      "exampleVi": "Hãy có trách nhiệm với mục tiêu học tập hằng ngày của bạn.",
+      "level": "B1"
+    },
+    {
+      "id": "basic_advanced_modifiers_014",
+      "deckId": "basic_advanced_modifiers",
+      "word": "unnecessary",
+      "ipa": "/ʌnˈnesəseri/",
+      "pos": "adjective",
+      "meaningVi": "không cần thiết",
+      "exampleEn": "Clean layouts remove unnecessary visual clutter from study screens.",
+      "exampleVi": "Bố cục gọn gàng loại bỏ các chi tiết thừa không cần thiết.",
+      "level": "B1"
+    },
+    {
+      "id": "basic_advanced_modifiers_015",
+      "deckId": "basic_advanced_modifiers",
+      "word": "separately",
+      "ipa": "/ˈseprətli/",
+      "pos": "adverb",
+      "meaningVi": "tách biệt, riêng rẽ",
+      "exampleEn": "Saved news words are tracked separately from TOEIC decks.",
+      "exampleVi": "Từ lưu từ báo được theo dõi tách biệt với các bộ TOEIC.",
+      "level": "B2"
+    },
+    {
+      "id": "basic_advanced_modifiers_016",
+      "deckId": "basic_advanced_modifiers",
+      "word": "ultimately",
+      "ipa": "/ˈʌltɪmətli/",
+      "pos": "adverb",
+      "meaningVi": "cuối cùng thì",
+      "exampleEn": "Small daily efforts ultimately lead to fluent English.",
+      "exampleVi": "Những nỗ lực nhỏ mỗi ngày cuối cùng sẽ dẫn tới tiếng Anh trôi chảy.",
+      "level": "B2"
+    },
+    {
+      "id": "basic_advanced_modifiers_017",
+      "deckId": "basic_advanced_modifiers",
+      "word": "respectively",
+      "ipa": "/rɪˈspektɪvli/",
+      "pos": "adverb",
+      "meaningVi": "tương ứng theo thứ tự",
+      "exampleEn": "Left and right columns hold English and Vietnamese terms respectively.",
+      "exampleVi": "Cột trái và cột phải lần lượt chứa từ tiếng Anh và nghĩa tiếng Việt.",
+      "level": "B2"
+    },
+    {
+      "id": "basic_advanced_modifiers_018",
+      "deckId": "basic_advanced_modifiers",
+      "word": "simultaneously",
+      "ipa": "/ˌsɪmlˈteɪniəsli/",
+      "pos": "adverb",
+      "meaningVi": "cùng lúc, đồng thời",
+      "exampleEn": "Two teams worked simultaneously to finish ahead of schedule.",
+      "exampleVi": "Hai nhóm làm việc đồng thời để hoàn thành trước tiến độ.",
+      "level": "B2"
+    }
+  ]
+}

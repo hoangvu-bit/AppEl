@@ -1,8 +1,20 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/app_models.dart';
 import '../services/dictionary_service.dart';
-import '../widgets/word_lookup_bottom_sheet.dart';
+import '../widgets/flashcard_review_dialog.dart';
+import 'saved_words_list_screen.dart';
+import 'vocab_track_topics_screen.dart';
+import 'word_match_setup_screen.dart';
 
+export '../widgets/flashcard_review_dialog.dart';
+
+/// Màn hình Level 1 — Lộ trình Từ vựng (Course Track Overview):
+/// - Chỉ đọc `decks_index.json` + bộ đếm nhẹ trong SharedPreferences (lazy-loading cấp tệp)
+/// - 5 Lộ trình học lớn: NEW TOEIC, TỪ VỰNG CƠ BẢN, TIẾNG ANH NGÀNH NGHỀ,
+///   SỔ TAY ĐỌC BÁO CỦA TÔI và PHÒNG LUYỆN TẬP & TRÒ CHƠI
+/// - Thẻ 3D tactile dùng 100% ColorScheme của AppEl
 class SavedWordsScreen extends StatefulWidget {
   const SavedWordsScreen({super.key});
 
@@ -11,632 +23,694 @@ class SavedWordsScreen extends StatefulWidget {
 }
 
 class _SavedWordsScreenState extends State<SavedWordsScreen> {
-  String _searchQuery = '';
-  final TextEditingController _searchController = TextEditingController();
-
   @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    _initTrackIndex();
   }
 
-  void _openFlashcardDialog(List<WordDefinition> words) {
-    if (words.isEmpty) return;
+  /// Chỉ nạp file mục lục nhẹ `decks_index.json` khi mở tab Từ vựng.
+  Future<void> _initTrackIndex() async {
+    await DictionaryService.instance.loadDeckIndex();
+  }
 
+  Future<void> _openCourseTrack(String category) async {
+    await DictionaryService.instance.setLastOpenedTrack(category);
+    if (!mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => VocabTrackTopicsScreen(initialCategory: category),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _openSavedWordsList() async {
+    await DictionaryService.instance.setLastOpenedTrack('saved');
+    if (!mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const SavedWordsListScreen(),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _openWordMatchSetup() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const WordMatchSetupScreen(),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _openGeneralFlashcards() async {
+    final saved = DictionaryService.instance.savedWords;
+    if (saved.isNotEmpty) {
+      showDialog(
+        context: context,
+        builder: (_) => FlashcardReviewDialog(
+          words: saved,
+          title: 'Sổ tay đọc báo',
+        ),
+      );
+      return;
+    }
+
+    var bank = await DictionaryService.instance.getQuizVocabBankWords();
+    if (bank.isEmpty) {
+      bank = await DictionaryService.instance.loadAllDeckWords();
+    }
+    if (!mounted || bank.isEmpty) return;
+
+    final sample = List<WordDefinition>.from(bank)..shuffle(math.Random());
     showDialog(
       context: context,
-      builder: (_) => FlashcardReviewDialog(words: words),
+      builder: (_) => FlashcardReviewDialog(
+        words: sample.take(20).toList(),
+        title: 'Kho từ vựng tổng hợp',
+      ),
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 1,
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: const Color(0xFF059669).withAlpha(26),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(Icons.bookmarks_rounded, color: Color(0xFF059669), size: 22),
-            ),
-            const SizedBox(width: 10),
-            Column(
+  void _openArcadePicker() {
+    DictionaryService.instance.setLastOpenedTrack('arcade');
+    final colorScheme = Theme.of(context).colorScheme;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Sổ Tay Từ Vựng',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF0F172A),
-                    letterSpacing: -0.5,
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: colorScheme.outlineVariant,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
                   ),
                 ),
-                AnimatedBuilder(
-                  animation: DictionaryService.instance,
-                  builder: (context, _) {
-                    return Text(
-                      '${DictionaryService.instance.savedWords.length} từ đã lưu bền vững',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF64748B),
-                      ),
-                    );
+                const SizedBox(height: 16),
+                Text(
+                  'Phòng Luyện Tập & Trò Chơi',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ListTile(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  tileColor: colorScheme.primaryContainer.withValues(alpha: 0.4),
+                  leading: Icon(Icons.extension_rounded, color: colorScheme.primary, size: 28),
+                  title: const Text(
+                    'Nối từ 3D (Word Match)',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  subtitle: const Text('Ghép cặp từ phản xạ nhanh 5 thẻ mỗi màn'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () {
+                    Navigator.pop(sheetCtx);
+                    _openWordMatchSetup();
+                  },
+                ),
+                const SizedBox(height: 10),
+                ListTile(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  tileColor: const Color(0xFFECFDF5),
+                  leading: const Icon(Icons.style_rounded, color: Color(0xFF059669), size: 28),
+                  title: const Text(
+                    'Lật thẻ Flashcard ngữ cảnh',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  subtitle: const Text('Ôn từ kèm câu ví dụ song ngữ lật 3D'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () {
+                    Navigator.pop(sheetCtx);
+                    _openGeneralFlashcards();
                   },
                 ),
               ],
             ),
-          ],
-        ),
-        actions: [
-          AnimatedBuilder(
-            animation: DictionaryService.instance,
-            builder: (context, _) {
-              final count = DictionaryService.instance.savedWords.length;
-              if (count == 0) return const SizedBox.shrink();
-              return Padding(
-                padding: const EdgeInsets.only(right: 8.0),
-                child: TextButton.icon(
-                  onPressed: () => _openFlashcardDialog(DictionaryService.instance.savedWords),
-                  icon: const Icon(Icons.style_rounded, size: 18, color: Color(0xFF059669)),
-                  label: const Text(
-                    'Ôn Flashcard',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF059669),
-                    ),
-                  ),
-                ),
-              );
-            },
           ),
-        ],
-      ),
-      body: AnimatedBuilder(
-        animation: DictionaryService.instance,
-        builder: (context, _) {
-          final allWords = DictionaryService.instance.savedWords;
-          final filtered = allWords.where((w) {
-            final q = _searchQuery.toLowerCase();
-            return w.word.toLowerCase().contains(q) ||
-                w.meaningVi.toLowerCase().contains(q) ||
-                w.lemma.toLowerCase().contains(q);
-          }).toList();
-
-          if (allWords.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32.0),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(24),
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFECFDF5),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.bookmark_border_rounded,
-                        size: 64,
-                        color: Color(0xFF10B981),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    const Text(
-                      'Sổ tay từ vựng đang trống',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF0F172A),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Khi đọc báo ở Trang 1 hoặc Trang 2, bạn hãy chạm vào bất kỳ từ nào rồi bấm "Lưu vào Sổ tay từ vựng" để ôn tập tại đây.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Color(0xFF64748B),
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
-
-          return Column(
-            children: [
-              // Thanh tìm kiếm
-              Container(
-                color: Colors.white,
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: (val) => setState(() => _searchQuery = val),
-                  decoration: InputDecoration(
-                    hintText: 'Tìm kiếm từ hoặc nghĩa tiếng Việt...',
-                    hintStyle: const TextStyle(fontSize: 14, color: Color(0xFF94A3B8)),
-                    prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 20),
-                    suffixIcon: _searchQuery.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear, size: 18),
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() => _searchQuery = '');
-                            },
-                          )
-                        : null,
-                    filled: true,
-                    fillColor: const Color(0xFFF1F5F9),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                ),
-              ),
-
-              const Divider(height: 1, color: Color(0xFFE2E8F0)),
-
-              // Danh sách các từ đã lưu
-              Expanded(
-                child: filtered.isEmpty
-                    ? const Center(
-                        child: Text(
-                          'Không tìm thấy từ vựng phù hợp.',
-                          style: TextStyle(color: Colors.grey),
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        itemCount: filtered.length,
-                        itemBuilder: (context, index) {
-                          final item = filtered[index];
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x06000000),
-                                  blurRadius: 10,
-                                  offset: Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: InkWell(
-                              onTap: () {
-                                WordLookupBottomSheet.show(context, item);
-                              },
-                              borderRadius: BorderRadius.circular(16),
-                              child: Padding(
-                                padding: const EdgeInsets.all(16.0),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Text(
-                                          item.word,
-                                          style: const TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w800,
-                                            color: Color(0xFF0F172A),
-                                          ),
-                                        ),
-                                        if (item.partOfSpeech.isNotEmpty) ...[
-                                          const SizedBox(width: 8),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFFEEF2FF),
-                                              borderRadius: BorderRadius.circular(12),
-                                            ),
-                                            child: Text(
-                                              item.partOfSpeech.toLowerCase(),
-                                              style: const TextStyle(
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w700,
-                                                color: Color(0xFF4F46E5),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                        if (item.phonetic.isNotEmpty) ...[
-                                          const SizedBox(width: 8),
-                                          Text(
-                                            item.phonetic,
-                                            style: TextStyle(
-                                              fontSize: 13,
-                                              color: Colors.grey.shade600,
-                                              fontFamily: 'Courier',
-                                            ),
-                                          ),
-                                        ],
-                                        const Spacer(),
-                                        IconButton(
-                                          icon: const Icon(Icons.delete_outline_rounded,
-                                              size: 20, color: Colors.grey),
-                                          onPressed: () {
-                                            DictionaryService.instance.removeSavedWord(item.word);
-                                          },
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      item.meaningVi,
-                                      style: const TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w600,
-                                        color: Color(0xFF059669),
-                                      ),
-                                    ),
-                                    if (item.contextSentence.isNotEmpty) ...[
-                                      const SizedBox(height: 8),
-                                      Container(
-                                        width: double.infinity,
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFFFFBEB),
-                                          borderRadius: BorderRadius.circular(10),
-                                          border: Border.all(color: const Color(0xFFFEF3C7)),
-                                        ),
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Row(
-                                              children: const [
-                                                Icon(Icons.menu_book_rounded, size: 12, color: Color(0xFFB45309)),
-                                                SizedBox(width: 4),
-                                                Text(
-                                                  'CÂU TRÍCH XUẤT',
-                                                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFFB45309)),
-                                                ),
-                                                Spacer(),
-                                                Icon(Icons.flip_rounded, size: 12, color: Color(0xFFB45309)),
-                                                SizedBox(width: 3),
-                                                Text(
-                                                  'Chạm xem & lật bản dịch',
-                                                  style: TextStyle(fontSize: 10, color: Color(0xFFB45309), fontWeight: FontWeight.w600),
-                                                ),
-                                              ],
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              '"${item.contextSentence}"',
-                                              style: const TextStyle(
-                                                fontSize: 13,
-                                                fontStyle: FontStyle.italic,
-                                                color: Color(0xFF475569),
-                                              ),
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-              ),
-            ],
-          );
-        },
-      ),
+        );
+      },
     );
   }
-}
 
-/// Dialog Lật thẻ Flashcard ôn tập từ vựng
-class FlashcardReviewDialog extends StatefulWidget {
-  final List<WordDefinition> words;
-
-  const FlashcardReviewDialog({super.key, required this.words});
-
-  @override
-  State<FlashcardReviewDialog> createState() => _FlashcardReviewDialogState();
-}
-
-class _FlashcardReviewDialogState extends State<FlashcardReviewDialog> {
-  int _currentIndex = 0;
-  bool _showBack = false;
-
-  void _nextCard() {
-    if (_currentIndex < widget.words.length - 1) {
-      setState(() {
-        _currentIndex++;
-        _showBack = false;
-      });
-    } else {
-      Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Chúc mừng! Bạn đã hoàn thành lượt ôn tập từ vựng.'),
-          backgroundColor: Color(0xFF059669),
+  Widget _buildQuickMatchBanner(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Material(
+      color: colorScheme.primaryContainer.withValues(alpha: 0.35),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: () {
+          HapticFeedback.lightImpact();
+          _openWordMatchSetup();
+        },
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: colorScheme.primary.withValues(alpha: 0.25)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: colorScheme.surface,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.extension_rounded,
+                  color: colorScheme.primary,
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Luyện Nối Từ (Word Match)',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: colorScheme.primary,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  'Chơi ngay',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: colorScheme.onPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-      );
-    }
-  }
-
-  void _prevCard() {
-    if (_currentIndex > 0) {
-      setState(() {
-        _currentIndex--;
-        _showBack = false;
-      });
-    }
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final currentWord = widget.words[_currentIndex];
+    final colorScheme = Theme.of(context).colorScheme;
+    final service = DictionaryService.instance;
 
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      child: Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black26,
-              blurRadius: 20,
-              offset: Offset(0, 10),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Header Dialog
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Thẻ ${_currentIndex + 1} / ${widget.words.length}',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF059669),
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close_rounded, size: 20, color: Colors.grey),
-                  onPressed: () => Navigator.pop(context),
-                  splashRadius: 18,
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: SafeArea(
+        child: AnimatedBuilder(
+          animation: service,
+          builder: (context, _) {
+            final savedWords = service.savedWords;
+            final int savedMastered = savedWords
+                .where((w) => service.isWordMastered(w.word))
+                .length;
 
-            // Mặt thẻ tương tác (Bấm để lật)
-            GestureDetector(
-              onTap: () {
-                setState(() => _showBack = !_showBack);
-              },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                width: double.infinity,
-                constraints: const BoxConstraints(minHeight: 220),
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: _showBack ? const Color(0xFFF0FDF4) : const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: _showBack ? const Color(0xFF86EFAC) : const Color(0xFFE2E8F0),
-                    width: 1.5,
-                  ),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (!_showBack) ...[
-                      // Mặt trước: Từ vựng + Phiên âm + Câu ngữ cảnh
-                      const Icon(Icons.touch_app_rounded, size: 20, color: Colors.grey),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Chạm để xem nghĩa',
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        currentWord.word,
-                        style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF0F172A),
-                        ),
-                      ),
-                      if (currentWord.phonetic.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          currentWord.phonetic,
-                          style: TextStyle(
-                            fontSize: 15,
-                            color: Colors.grey.shade600,
-                            fontFamily: 'Courier',
-                          ),
-                        ),
-                      ],
-                      if (currentWord.contextSentence.isNotEmpty) ...[
-                        const SizedBox(height: 14),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFFFBEB),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFFDE68A)),
-                          ),
-                          child: Column(
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: const [
-                                  Icon(Icons.menu_book_rounded, size: 12, color: Color(0xFFB45309)),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    'TRÍCH XUẤT TỪ BÀI BÁO (TIẾNG ANH)',
-                                    style: TextStyle(
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: Color(0xFFB45309),
-                                      letterSpacing: 0.5,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '"${currentWord.contextSentence}"',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontStyle: FontStyle.italic,
-                                  color: Color(0xFF475569),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ] else ...[
-                      // Mặt sau: Nghĩa tiếng Việt + Từ loại + Bản dịch câu trích xuất
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFDCFCE7),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          currentWord.partOfSpeech.isNotEmpty ? currentWord.partOfSpeech.toUpperCase() : 'NGHĨA',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF15803D),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        currentWord.meaningVi,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF15803D),
-                        ),
-                      ),
-                      if (currentWord.contextSentence.isNotEmpty) ...[
-                        const SizedBox(height: 14),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFDCFCE7),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFBBF7D0)),
-                          ),
-                          child: Column(
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: const [
-                                  Icon(Icons.translate_rounded, size: 12, color: Color(0xFF15803D)),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    'BẢN DỊCH CÂU TRÍCH XUẤT (TIẾNG VIỆT)',
-                                    style: TextStyle(
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: Color(0xFF15803D),
-                                      letterSpacing: 0.5,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                currentWord.exampleVi.isNotEmpty
-                                    ? '"${currentWord.exampleVi}"'
-                                    : '"${currentWord.contextSentence}"',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontStyle: FontStyle.italic,
-                                  color: Color(0xFF166534),
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ],
-                  ],
-                ),
+            final toeicDecks = service.getDecksByCategory('toeic');
+            final toeicTotal = service.getTrackTotalWords('toeic');
+            final toeicMastered = service.getTrackMasteredCount('toeic');
+
+            final basicDecks = service.getDecksByCategory('basic');
+            final basicTotal = service.getTrackTotalWords('basic');
+            final basicMastered = service.getTrackMasteredCount('basic');
+
+            final careerDecks = service.getDecksByCategory('career');
+            final careerTotal = service.getTrackTotalWords('career');
+            final careerMastered = service.getTrackMasteredCount('career');
+
+            final int totalAllWords = math.max(
+              service.totalTrackableVocabularyCount,
+              toeicTotal + basicTotal + careerTotal,
+            );
+
+            final String activeTrackId = service.lastOpenedTrackId;
+
+            final tracks = <_TrackItemData>[
+              _TrackItemData(
+                id: 'toeic',
+                title: 'NEW TOEIC',
+                goal: 'Ôn luyện TOEIC Reading & Listening chuẩn công sở',
+                scope: '${toeicDecks.length} chủ đề · $toeicTotal từ TOEIC',
+                mastered: toeicMastered,
+                total: toeicTotal,
+                progressLabel: '$toeicMastered/$toeicTotal từ đã thuộc',
+                icon: Icons.workspace_premium_rounded,
+                accentColor: colorScheme.primary,
+                onTap: () => _openCourseTrack('toeic'),
               ),
-            ),
-            const SizedBox(height: 20),
+              _TrackItemData(
+                id: 'basic',
+                title: 'TỪ VỰNG CƠ BẢN',
+                goal: 'Củng cố nền tảng giao tiếp & đọc hiểu hằng ngày',
+                scope: '${basicDecks.length} chủ đề · $basicTotal từ cơ bản',
+                mastered: basicMastered,
+                total: basicTotal,
+                progressLabel: '$basicMastered/$basicTotal từ đã thuộc',
+                icon: Icons.chat_bubble_outline_rounded,
+                accentColor: colorScheme.secondary,
+                onTap: () => _openCourseTrack('basic'),
+              ),
+              _TrackItemData(
+                id: 'career',
+                title: 'TIẾNG ANH NGÀNH NGHỀ',
+                goal: 'Từ vựng chuyên sâu theo lĩnh vực báo chí quốc tế',
+                scope: '${careerDecks.length} chủ đề · $careerTotal từ chuyên ngành',
+                mastered: careerMastered,
+                total: careerTotal,
+                progressLabel: '$careerMastered/$careerTotal từ đã thuộc',
+                icon: Icons.public_rounded,
+                accentColor: const Color(0xFF059669),
+                onTap: () => _openCourseTrack('career'),
+              ),
+              _TrackItemData(
+                id: 'saved',
+                title: 'SỔ TAY ĐỌC BÁO CỦA TÔI',
+                goal: 'Tổng hợp toàn bộ từ bạn đã tra & lưu khi đọc báo',
+                scope: '${savedWords.length} từ đã lưu · Sổ tay cá nhân',
+                mastered: savedMastered,
+                total: savedWords.length,
+                progressLabel: '$savedMastered/${savedWords.length} từ đã thuộc',
+                icon: Icons.bookmarks_rounded,
+                accentColor: colorScheme.primary,
+                onTap: _openSavedWordsList,
+              ),
+              _TrackItemData(
+                id: 'arcade',
+                title: 'PHÒNG LUYỆN TẬP & TRÒ CHƠI',
+                goal: 'Phản xạ nhanh với Nối từ 3D (Word Match) & Flashcard',
+                scope: '$totalAllWords+ từ vựng sẵn sàng · Nối từ & Lật thẻ',
+                mastered: service.masteredWordCount,
+                total: totalAllWords,
+                progressLabel: 'Mở phòng luyện tập · Nối từ & Flashcard',
+                icon: Icons.sports_esports_rounded,
+                accentColor: colorScheme.secondary,
+                onTap: _openArcadePicker,
+              ),
+            ];
 
-            // Nút chuyển thẻ
-            Row(
-              children: [
-                if (_currentIndex > 0)
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _prevCard,
-                      style: OutlinedButton.styleFrom(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
-                      child: const Text('Từ trước'),
+            return CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(7),
+                              decoration: BoxDecoration(
+                                color: colorScheme.primary.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                Icons.map_rounded,
+                                color: colorScheme.primary,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'LỘ TRÌNH TỪ VỰNG',
+                              style: TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w900,
+                                color: colorScheme.onSurface,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          'Chọn mảng từ vựng bạn muốn chinh phục',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        _buildQuickMatchBanner(context),
+                      ],
                     ),
                   ),
-                if (_currentIndex > 0) const SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  child: ElevatedButton(
-                    onPressed: _nextCard,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF059669),
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    child: Text(
-                      _currentIndex < widget.words.length - 1 ? 'Từ tiếp theo' : 'Hoàn thành',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        final track = tracks[index];
+                        final bool isFeatured = track.id == activeTrackId;
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          child: _MajorTrackCard(
+                            key: ValueKey('track_card_${track.id}'),
+                            data: track,
+                            isFeatured: isFeatured,
+                          ),
+                        );
+                      },
+                      childCount: tracks.length,
                     ),
                   ),
                 ),
               ],
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
   }
+}
+
+class _TrackItemData {
+  final String id;
+  final String title;
+  final String goal;
+  final String scope;
+  final int mastered;
+  final int total;
+  final String progressLabel;
+  final IconData icon;
+  final Color accentColor;
+  final VoidCallback onTap;
+
+  const _TrackItemData({
+    required this.id,
+    required this.title,
+    required this.goal,
+    required this.scope,
+    required this.mastered,
+    required this.total,
+    required this.progressLabel,
+    required this.icon,
+    required this.accentColor,
+    required this.onTap,
+  });
+}
+
+class _MajorTrackCard extends StatefulWidget {
+  final _TrackItemData data;
+  final bool isFeatured;
+
+  const _MajorTrackCard({
+    super.key,
+    required this.data,
+    required this.isFeatured,
+  });
+
+  @override
+  State<_MajorTrackCard> createState() => _MajorTrackCardState();
+}
+
+class _MajorTrackCardState extends State<_MajorTrackCard> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final data = widget.data;
+    final bool isFeatured = widget.isFeatured;
+    final double ratio =
+        data.total <= 0 ? 0.0 : (data.mastered / data.total).clamp(0.0, 1.0);
+
+    final Color bgColor = isFeatured
+        ? colorScheme.primaryContainer.withValues(alpha: 0.55)
+        : colorScheme.surface;
+    final Color borderColor =
+        isFeatured ? colorScheme.primary : colorScheme.outlineVariant;
+    final Color lipColor =
+        isFeatured ? colorScheme.primary : colorScheme.outlineVariant;
+
+    final double lipHeight = _isPressed ? 1.0 : 4.0;
+    final double translateY = _isPressed ? 3.0 : 0.0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (isFeatured)
+          Padding(
+            padding: const EdgeInsets.only(left: 16, bottom: 2),
+            child: _SpeechBubbleBadge(
+              label: 'BẮT ĐẦU!',
+              color: colorScheme.primary,
+              textColor: colorScheme.onPrimary,
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (_) => setState(() => _isPressed = true),
+            onTapUp: (_) => setState(() => _isPressed = false),
+            onTapCancel: () => setState(() => _isPressed = false),
+            onTap: () {
+              HapticFeedback.lightImpact();
+              data.onTap();
+            },
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 90),
+              curve: Curves.easeOut,
+              transform: Matrix4.translationValues(0, translateY, 0),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: borderColor,
+                  width: isFeatured ? 1.8 : 1.2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: lipColor,
+                    offset: Offset(0, lipHeight),
+                    blurRadius: 0,
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: isFeatured
+                              ? colorScheme.surface
+                              : data.accentColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          data.icon,
+                          color: data.accentColor,
+                          size: 21,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          data.title,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            color: colorScheme.onSurface,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        color: isFeatured
+                            ? colorScheme.primary
+                            : colorScheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.track_changes_rounded,
+                        size: 16,
+                        color: data.accentColor,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          data.goal,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: colorScheme.onSurface,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.school_rounded,
+                        size: 16,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          data.scope,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        data.progressLabel,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: data.accentColor,
+                        ),
+                      ),
+                      if (data.total > 0 && data.id != 'arcade')
+                        Text(
+                          '${(ratio * 100).round()}%',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: data.id == 'arcade' ? 1.0 : ratio,
+                      minHeight: 6,
+                      backgroundColor: isFeatured
+                          ? colorScheme.surface.withValues(alpha: 0.75)
+                          : colorScheme.outlineVariant.withValues(alpha: 0.5),
+                      valueColor: AlwaysStoppedAnimation<Color>(data.accentColor),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SpeechBubbleBadge extends StatelessWidget {
+  final String label;
+  final Color color;
+  final Color textColor;
+
+  const _SpeechBubbleBadge({
+    required this.label,
+    required this.color,
+    required this.textColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w900,
+              color: textColor,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ),
+        CustomPaint(
+          size: const Size(12, 6),
+          painter: _BubblePointerPainter(color: color),
+        ),
+      ],
+    );
+  }
+}
+
+class _BubblePointerPainter extends CustomPainter {
+  final Color color;
+
+  const _BubblePointerPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width / 2, size.height)
+      ..lineTo(size.width, 0)
+      ..close();
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _BubblePointerPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

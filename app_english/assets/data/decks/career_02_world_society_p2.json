@@ -1,0 +1,245 @@
+{
+  "deck": {
+    "id": "career_world_society_p2",
+    "category": "career",
+    "title": "Thế giới, Xã hội & Pháp luật (P2)",
+    "subtitle": "Tin tức thời sự, địa lý, truyền thông và pháp lý",
+    "level": "B1-C1",
+    "icon": "gavel",
+    "file": "career_02_world_society_p2.json",
+    "wordCount": 21
+  },
+  "words": [
+    {
+      "id": "career_world_society_p2_001",
+      "deckId": "career_world_society_p2",
+      "word": "nationwide",
+      "ipa": "/ˌneɪʃnˈwaɪd/",
+      "pos": "adjective",
+      "meaningVi": "trên toàn quốc",
+      "exampleEn": "A nationwide tree-planting week begins this Saturday.",
+      "exampleVi": "Tuần lễ trồng cây trên toàn quốc bắt đầu vào thứ Bảy này.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p2_002",
+      "deckId": "career_world_society_p2",
+      "word": "southeast",
+      "ipa": "/ˌsaʊθˈiːst/",
+      "pos": "noun",
+      "meaningVi": "hướng đông nam",
+      "exampleEn": "Warm winds blew gently from the southeast coast.",
+      "exampleVi": "Gió ấm thổi nhẹ từ vùng bờ biển phía đông nam.",
+      "level": "B1"
+    },
+    {
+      "id": "career_world_society_p2_003",
+      "deckId": "career_world_society_p2",
+      "word": "province",
+      "ipa": "/ˈprɒvɪns/",
+      "pos": "noun",
+      "meaningVi": "tỉnh thành",
+      "exampleEn": "Every coastal province upgraded early storm warning sirens.",
+      "exampleVi": "Mỗi tỉnh ven biển đều nâng cấp hệ thống còi báo bão sớm.",
+      "level": "B1"
+    },
+    {
+      "id": "career_world_society_p2_004",
+      "deckId": "career_world_society_p2",
+      "word": "opposition",
+      "ipa": "/ˌɒpəˈzɪʃn/",
+      "pos": "noun",
+      "meaningVi": "phe đối lập, sự phản đối",
+      "exampleEn": "Lawmakers debated the tax bill despite strong opposition.",
+      "exampleVi": "Nghị sĩ tranh luận dự luật thuế bất chấp sự phản đối mạnh mẽ.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p2_005",
+      "deckId": "career_world_society_p2",
+      "word": "mainland",
+      "ipa": "/ˈmeɪnlænd/",
+      "pos": "noun",
+      "meaningVi": "đất liền",
+      "exampleEn": "High-speed ferries connect the island with the mainland.",
+      "exampleVi": "Phà cao tốc kết nối hòn đảo với đất liền.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p2_006",
+      "deckId": "career_world_society_p2",
+      "word": "underestimate",
+      "ipa": "/ˌʌndərˈestɪmeɪt/",
+      "pos": "verb",
+      "meaningVi": "đánh giá thấp",
+      "exampleEn": "Never underestimate the power of fifteen daily minutes.",
+      "exampleVi": "Đừng bao giờ đánh giá thấp sức mạnh của mười lăm phút mỗi ngày.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p2_007",
+      "deckId": "career_world_society_p2",
+      "word": "southeastern",
+      "ipa": "/ˌsaʊθˈiːstərn/",
+      "pos": "adjective",
+      "meaningVi": "thuộc vùng đông nam",
+      "exampleEn": "Southeastern farms harvested abundant coffee crops.",
+      "exampleVi": "Các nông trại vùng đông nam thu hoạch vụ cà phê bội thu.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p2_008",
+      "deckId": "career_world_society_p2",
+      "word": "prefecture",
+      "ipa": "/ˈpriːfektʃər/",
+      "pos": "noun",
+      "meaningVi": "tỉnh, quận hành chính (Nhật)",
+      "exampleEn": "Each rural prefecture promoted eco-tourism trails.",
+      "exampleVi": "Mỗi tỉnh vùng nông thôn quảng bá các tuyến du lịch sinh thái.",
+      "level": "C1"
+    },
+    {
+      "id": "career_world_society_p2_009",
+      "deckId": "career_world_society_p2",
+      "word": "reportedly",
+      "ipa": "/rɪˈpɔːrtɪdli/",
+      "pos": "adverb",
+      "meaningVi": "theo như báo cáo đưa tin",
+      "exampleEn": "Solar output reportedly hit a record high this summer.",
+      "exampleVi": "Sản lượng điện mặt trời được báo cáo đạt mức kỷ lục mùa hè này.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p2_010",
+      "deckId": "career_world_society_p2",
+      "word": "homicide",
+      "ipa": "/ˈhɒmɪsaɪd/",
+      "pos": "noun",
+      "meaningVi": "tội ngộ sát, án mạng",
+      "exampleEn": "Detectives examined security footage in the homicide case.",
+      "exampleVi": "Thám tử kiểm tra camera an ninh trong vụ án hình sự.",
+      "level": "C1"
+    },
+    {
+      "id": "career_world_society_p2_011",
+      "deckId": "career_world_society_p2",
+      "word": "ministry",
+      "ipa": "/ˈmɪnɪstri/",
+      "pos": "noun",
+      "meaningVi": "bộ (cơ quan nhà nước)",
+      "exampleEn": "The Ministry of Education released updated digital textbooks.",
+      "exampleVi": "Bộ Giáo dục đã phát hành sách giáo khoa số cập nhật.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p2_012",
+      "deckId": "career_world_society_p2",
+      "word": "northeastern",
+      "ipa": "/ˌnɔːrθˈiːstərn/",
+      "pos": "adjective",
+      "meaningVi": "thuộc hướng đông bắc",
+      "exampleEn": "Northeastern highlands recorded crisp autumn mornings.",
+      "exampleVi": "Vùng cao đông bắc ghi nhận những buổi sáng thu se lạnh.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p2_013",
+      "deckId": "career_world_society_p2",
+      "word": "prosecutor",
+      "ipa": "/ˈprɒsɪkjuːtər/",
+      "pos": "noun",
+      "meaningVi": "công tố viên",
+      "exampleEn": "The public prosecutor presented financial records in court.",
+      "exampleVi": "Công tố viên đã trình bày hồ sơ tài chính trước tòa.",
+      "level": "C1"
+    },
+    {
+      "id": "career_world_society_p2_014",
+      "deckId": "career_world_society_p2",
+      "word": "provincial",
+      "ipa": "/prəˈvɪnʃl/",
+      "pos": "adjective",
+      "meaningVi": "thuộc cấp tỉnh",
+      "exampleEn": "Provincial hospitals received modern diagnostic scanners.",
+      "exampleVi": "Các bệnh viện tuyến tỉnh nhận được máy chẩn đoán hiện đại.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p2_015",
+      "deckId": "career_world_society_p2",
+      "word": "resident",
+      "ipa": "/ˈrezɪdənt/",
+      "pos": "noun",
+      "meaningVi": "cư dân địa phương",
+      "exampleEn": "Local residents planted flowers along the neighborhood park.",
+      "exampleVi": "Cư dân địa phương trồng hoa dọc công viên khu phố.",
+      "level": "B1"
+    },
+    {
+      "id": "career_world_society_p2_016",
+      "deckId": "career_world_society_p2",
+      "word": "residential",
+      "ipa": "/ˌrezɪˈdenʃl/",
+      "pos": "adjective",
+      "meaningVi": "thuộc khu dân cư",
+      "exampleEn": "Speed limits remain low inside quiet residential streets.",
+      "exampleVi": "Giới hạn tốc độ được giữ thấp trong các tuyến đường khu dân cư.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p2_017",
+      "deckId": "career_world_society_p2",
+      "word": "spokespeople",
+      "ipa": "/ˈspəʊkspiːpl/",
+      "pos": "noun",
+      "meaningVi": "những người phát ngôn",
+      "exampleEn": "Agency spokespeople briefed reporters after the summit.",
+      "exampleVi": "Những người phát ngôn cơ quan đã thông tin tới phóng viên sau hội nghị.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p2_018",
+      "deckId": "career_world_society_p2",
+      "word": "spokesperson",
+      "ipa": "/ˈspəʊkspɜːrsn/",
+      "pos": "noun",
+      "meaningVi": "người phát ngôn",
+      "exampleEn": "A company spokesperson clarified the new privacy policy.",
+      "exampleVi": "Người phát ngôn công ty đã làm rõ chính sách bảo mật mới.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p2_019",
+      "deckId": "career_world_society_p2",
+      "word": "surveillance",
+      "ipa": "/sərˈveɪləns/",
+      "pos": "noun",
+      "meaningVi": "sự giám sát an ninh",
+      "exampleEn": "Traffic surveillance cameras help detect highway accidents fast.",
+      "exampleVi": "Camera giám sát giao thông giúp phát hiện nhanh tai nạn cao tốc.",
+      "level": "C1"
+    },
+    {
+      "id": "career_world_society_p2_020",
+      "deckId": "career_world_society_p2",
+      "word": "transformation",
+      "ipa": "/ˌtrænsfərˈmeɪʃn/",
+      "pos": "noun",
+      "meaningVi": "sự chuyển đổi lớn",
+      "exampleEn": "Green energy sparked a major transformation in public buses.",
+      "exampleVi": "Năng lượng xanh tạo nên sự chuyển đổi lớn cho xe buýt công cộng.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p2_021",
+      "deckId": "career_world_society_p2",
+      "word": "unconstitutional",
+      "ipa": "/ˌʌnkɒnstɪˈtjuːʃənl/",
+      "pos": "adjective",
+      "meaningVi": "vi hiến, trái hiến pháp",
+      "exampleEn": "The supreme court struck down the unconstitutional rule.",
+      "exampleVi": "Tòa án tối cao đã bác bỏ quy định vi hiến.",
+      "level": "C1"
+    }
+  ]
+}

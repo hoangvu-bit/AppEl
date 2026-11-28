@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'screens/home_news_screen.dart';
+import 'screens/saved_articles_screen.dart';
 import 'screens/url_translator_screen.dart';
 import 'screens/saved_words_screen.dart';
 import 'services/dictionary_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  PaintingBinding.instance.imageCache.maximumSize = 80;
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 60 << 20;
+
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -63,11 +67,26 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
 
-  final List<Widget> _screens = const [
-    HomeNewsScreen(),
-    UrlTranslatorScreen(),
-    SavedWordsScreen(),
-  ];
+  void _navigateToTab(int index) {
+    setState(() {
+      _currentIndex = index;
+    });
+  }
+
+  late final List<Widget> _screens;
+
+  @override
+  void initState() {
+    super.initState();
+    _screens = [
+      const HomeNewsScreen(),
+      SavedArticlesScreen(
+        onNavigateToExplore: () => _navigateToTab(0),
+      ),
+      const UrlTranslatorScreen(),
+      const SavedWordsScreen(),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -105,13 +124,18 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               label: 'Khám phá',
             ),
             NavigationDestination(
-              icon: Icon(Icons.auto_awesome_outlined),
-              selectedIcon: Icon(Icons.auto_awesome, color: Color(0xFF0284C7)),
-              label: 'Dịch báo AI',
+              icon: Icon(Icons.bookmark_border_rounded),
+              selectedIcon: Icon(Icons.bookmark_rounded, color: Color(0xFFD97706)),
+              label: 'Bài đã lưu',
             ),
             NavigationDestination(
-              icon: Icon(Icons.bookmarks_outlined),
-              selectedIcon: Icon(Icons.bookmarks_rounded, color: Color(0xFF059669)),
+              icon: Icon(Icons.auto_awesome_outlined),
+              selectedIcon: Icon(Icons.auto_awesome, color: Color(0xFF0284C7)),
+              label: 'Dịch URL',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.style_outlined),
+              selectedIcon: Icon(Icons.style_rounded, color: Color(0xFF059669)),
               label: 'Từ vựng',
             ),
           ],

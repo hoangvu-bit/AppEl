@@ -1,0 +1,322 @@
+{
+  "deck": {
+    "id": "career_lifestyle_education_p1",
+    "category": "career",
+    "title": "Đời sống, Giáo dục & Cộng đồng (P1)",
+    "subtitle": "Trường học, kỷ niệm, khảo cổ và sinh hoạt cộng đồng",
+    "level": "A2-C1",
+    "icon": "local_library",
+    "file": "career_03_lifestyle_education_p1.json",
+    "wordCount": 28
+  },
+  "words": [
+    {
+      "id": "career_lifestyle_education_p1_001",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "demonstrate",
+      "ipa": "/ˈdemənstreɪt/",
+      "pos": "verb",
+      "meaningVi": "chứng minh, thể hiện rõ",
+      "exampleEn": "Experiments clearly demonstrate how solar cells store power.",
+      "exampleVi": "Thí nghiệm chứng minh rõ cách pin mặt trời tích trữ năng lượng.",
+      "level": "B2"
+    },
+    {
+      "id": "career_lifestyle_education_p1_002",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "association",
+      "ipa": "/əˌsəʊsiˈeɪʃn/",
+      "pos": "noun",
+      "meaningVi": "hiệp hội, hội đoàn",
+      "exampleEn": "The alumni association offers scholarships to rural students.",
+      "exampleVi": "Hội cựu sinh viên trao học bổng cho học sinh vùng nông thôn.",
+      "level": "B2"
+    },
+    {
+      "id": "career_lifestyle_education_p1_003",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "scholastic",
+      "ipa": "/skəˈlæstɪk/",
+      "pos": "adjective",
+      "meaningVi": "thuộc học đường, học thuật",
+      "exampleEn": "Balanced sleep supports strong scholastic performance.",
+      "exampleVi": "Ngủ đủ giấc hỗ trợ thành tích học tập xuất sắc.",
+      "level": "C1"
+    },
+    {
+      "id": "career_lifestyle_education_p1_004",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "organization",
+      "ipa": "/ˌɔːrɡənaɪˈzeɪʃn/",
+      "pos": "noun",
+      "meaningVi": "tổ chức, đoàn thể",
+      "exampleEn": "A youth charity organization donated books to village schools.",
+      "exampleVi": "Một tổ chức từ thiện thanh niên đã tặng sách cho trường vùng cao.",
+      "level": "B1"
+    },
+    {
+      "id": "career_lifestyle_education_p1_005",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "inauguration",
+      "ipa": "/ɪˌnɔːɡjəˈreɪʃn/",
+      "pos": "noun",
+      "meaningVi": "lễ khánh thành, nhậm chức",
+      "exampleEn": "Hundreds attended the inauguration of the city science museum.",
+      "exampleVi": "Hàng trăm người dự lễ khánh thành bảo tàng khoa học thành phố.",
+      "level": "C1"
+    },
+    {
+      "id": "career_lifestyle_education_p1_006",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "nationality",
+      "ipa": "/ˌnæʃəˈnæləti/",
+      "pos": "noun",
+      "meaningVi": "quốc tịch",
+      "exampleEn": "Participants of every nationality shared traditional dishes.",
+      "exampleVi": "Người tham gia thuộc mọi quốc tịch đã chia sẻ món ăn truyền thống.",
+      "level": "A2"
+    },
+    {
+      "id": "career_lifestyle_education_p1_007",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "discipline",
+      "ipa": "/ˈdɪsəplɪn/",
+      "pos": "noun",
+      "meaningVi": "tính kỷ luật tự giác",
+      "exampleEn": "Self-discipline helps learners finish challenging courses.",
+      "exampleVi": "Tính kỷ luật tự giác giúp người học hoàn thành các khóa học khó.",
+      "level": "B2"
+    },
+    {
+      "id": "career_lifestyle_education_p1_008",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "newspaper",
+      "ipa": "/ˈnjuːzpeɪpər/",
+      "pos": "noun",
+      "meaningVi": "tờ báo giấy, báo chí",
+      "exampleEn": "Reading an international newspaper improves formal English.",
+      "exampleVi": "Đọc báo quốc tế giúp cải thiện vốn tiếng Anh trang trọng.",
+      "level": "A2"
+    },
+    {
+      "id": "career_lifestyle_education_p1_009",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "anniversary",
+      "ipa": "/ˌænɪˈvɜːrsəri/",
+      "pos": "noun",
+      "meaningVi": "lễ kỷ niệm ngày thành lập",
+      "exampleEn": "The library celebrated its fiftieth anniversary with book fairs.",
+      "exampleVi": "Thư viện kỷ niệm 50 năm thành lập bằng hội chợ sách.",
+      "level": "B1"
+    },
+    {
+      "id": "career_lifestyle_education_p1_010",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "elementary",
+      "ipa": "/ˌelɪˈmentri/",
+      "pos": "adjective",
+      "meaningVi": "tiểu học, sơ cấp",
+      "exampleEn": "Elementary schools added playful coding games to class.",
+      "exampleVi": "Các trường tiểu học đưa trò chơi lập trình vui nhộn vào lớp.",
+      "level": "B1"
+    },
+    {
+      "id": "career_lifestyle_education_p1_011",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "university",
+      "ipa": "/ˌjuːnɪˈvɜːrsəti/",
+      "pos": "noun",
+      "meaningVi": "trường đại học",
+      "exampleEn": "Many university libraries stay open late before exams.",
+      "exampleVi": "Nhiều thư viện đại học mở cửa muộn trước kỳ thi.",
+      "level": "A2"
+    },
+    {
+      "id": "career_lifestyle_education_p1_012",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "championship",
+      "ipa": "/ˈtʃæmpiənʃɪp/",
+      "pos": "noun",
+      "meaningVi": "giải vô địch",
+      "exampleEn": "The university team won the national volleyball championship.",
+      "exampleVi": "Đội tuyển trường đại học vô địch giải bóng chuyền toàn quốc.",
+      "level": "B2"
+    },
+    {
+      "id": "career_lifestyle_education_p1_013",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "investigative",
+      "ipa": "/ɪnˈvestɪɡətɪv/",
+      "pos": "adjective",
+      "meaningVi": "mang tính điều tra",
+      "exampleEn": "Investigative journalists spent months verifying archive records.",
+      "exampleVi": "Nhà báo điều tra mất nhiều tháng xác minh hồ sơ lưu trữ.",
+      "level": "C1"
+    },
+    {
+      "id": "career_lifestyle_education_p1_014",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "investigation",
+      "ipa": "/ɪnˌvestɪˈɡeɪʃn/",
+      "pos": "noun",
+      "meaningVi": "cuộc điều tra tìm hiểu",
+      "exampleEn": "Historical investigation revealed lost trade routes.",
+      "exampleVi": "Cuộc nghiên cứu lịch sử đã hé lộ những tuyến thương mại thất lạc.",
+      "level": "B2"
+    },
+    {
+      "id": "career_lifestyle_education_p1_015",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "archaeologist",
+      "ipa": "/ˌɑːrkiˈɒlədʒɪst/",
+      "pos": "noun",
+      "meaningVi": "nhà khảo cổ học",
+      "exampleEn": "Archaeologists uncovered ancient pottery near the river delta.",
+      "exampleVi": "Các nhà khảo cổ phát hiện đồ gốm cổ gần vùng đồng bằng sông.",
+      "level": "C1"
+    },
+    {
+      "id": "career_lifestyle_education_p1_016",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "prehistoric",
+      "ipa": "/ˌpriːhɪˈstɒrɪk/",
+      "pos": "adjective",
+      "meaningVi": "thuộc thời tiền sử",
+      "exampleEn": "Visitors admired prehistoric cave paintings at the exhibition.",
+      "exampleVi": "Du khách chiêm ngưỡng tranh hang động tiền sử tại triển lãm.",
+      "level": "C1"
+    },
+    {
+      "id": "career_lifestyle_education_p1_017",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "acquaintance",
+      "ipa": "/əˈkweɪntəns/",
+      "pos": "noun",
+      "meaningVi": "người quen",
+      "exampleEn": "I bumped into an old college acquaintance at the cafe.",
+      "exampleVi": "Tôi tình cờ gặp lại một người quen thời đại học ở quán cà phê.",
+      "level": "B2"
+    },
+    {
+      "id": "career_lifestyle_education_p1_018",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "encouragement",
+      "ipa": "/ɪnˈkɜːrɪdʒmənt/",
+      "pos": "noun",
+      "meaningVi": "sự động viên, khích lệ",
+      "exampleEn": "Kind words of encouragement boost students confidence.",
+      "exampleVi": "Những lời động viên chân thành giúp tăng sự tự tin cho học sinh.",
+      "level": "B2"
+    },
+    {
+      "id": "career_lifestyle_education_p1_019",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "disciplinary",
+      "ipa": "/ˈdɪsəplɪnəri/",
+      "pos": "adjective",
+      "meaningVi": "thuộc kỷ luật",
+      "exampleEn": "Schools prefer constructive guidance over harsh disciplinary action.",
+      "exampleVi": "Nhà trường ưu tiên hướng dẫn tích cực hơn biện pháp kỷ luật khắt khe.",
+      "level": "C1"
+    },
+    {
+      "id": "career_lifestyle_education_p1_020",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "celebration",
+      "ipa": "/ˌselɪˈbreɪʃn/",
+      "pos": "noun",
+      "meaningVi": "lễ ăn mừng",
+      "exampleEn": "Lantern streets glowed warmly during the autumn celebration.",
+      "exampleVi": "Phố đèn lồng rực sáng ấm áp trong lễ hội mùa thu.",
+      "level": "B1"
+    },
+    {
+      "id": "career_lifestyle_education_p1_021",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "ceremony",
+      "ipa": "/ˈserəməni/",
+      "pos": "noun",
+      "meaningVi": "buổi nghi lễ",
+      "exampleEn": "Graduates wore traditional robes at the morning ceremony.",
+      "exampleVi": "Sinh viên tốt nghiệp mặc áo lễ truyền thống trong buổi lễ sáng.",
+      "level": "B1"
+    },
+    {
+      "id": "career_lifestyle_education_p1_022",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "community",
+      "ipa": "/kəˈmjuːnəti/",
+      "pos": "noun",
+      "meaningVi": "cộng đồng dân cư",
+      "exampleEn": "Neighborhood reading clubs unite the local community.",
+      "exampleVi": "Câu lạc bộ đọc sách gắn kết cộng đồng dân cư địa phương.",
+      "level": "A2"
+    },
+    {
+      "id": "career_lifestyle_education_p1_023",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "doctorate",
+      "ipa": "/ˈdɒktərət/",
+      "pos": "noun",
+      "meaningVi": "bằng tiến sĩ",
+      "exampleEn": "She earned a doctorate in environmental chemistry.",
+      "exampleVi": "Cô ấy đã nhận bằng tiến sĩ ngành hóa học môi trường.",
+      "level": "C1"
+    },
+    {
+      "id": "career_lifestyle_education_p1_024",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "interpretation",
+      "ipa": "/ɪnˌtɜːrprɪˈteɪʃn/",
+      "pos": "noun",
+      "meaningVi": "sự phiên dịch, diễn giải",
+      "exampleEn": "Clear interpretation bridges speakers of different languages.",
+      "exampleVi": "Phiên dịch rõ ràng làm cầu nối giữa người nói các ngôn ngữ khác nhau.",
+      "level": "B2"
+    },
+    {
+      "id": "career_lifestyle_education_p1_025",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "investigator",
+      "ipa": "/ɪnˈvestɪɡeɪtər/",
+      "pos": "noun",
+      "meaningVi": "người điều tra",
+      "exampleEn": "Safety investigators inspected the old theater stage.",
+      "exampleVi": "Điều tra viên an toàn đã kiểm tra sân khấu nhà hát cũ.",
+      "level": "B2"
+    },
+    {
+      "id": "career_lifestyle_education_p1_026",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "kindergarten",
+      "ipa": "/ˈkɪndərɡɑːrtn/",
+      "pos": "noun",
+      "meaningVi": "trường mẫu giáo",
+      "exampleEn": "Kindergarten teachers use songs to teach simple vocabulary.",
+      "exampleVi": "Giáo viên mẫu giáo dùng bài hát để dạy từ vựng đơn giản.",
+      "level": "B1"
+    },
+    {
+      "id": "career_lifestyle_education_p1_027",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "neighborhood",
+      "ipa": "/ˈneɪbərhʊd/",
+      "pos": "noun",
+      "meaningVi": "khu phố, hàng xóm",
+      "exampleEn": "Our quiet neighborhood hosts a Sunday book swap.",
+      "exampleVi": "Khu phố yên tĩnh của chúng tôi tổ chức đổi sách vào Chủ nhật.",
+      "level": "A2"
+    },
+    {
+      "id": "career_lifestyle_education_p1_028",
+      "deckId": "career_lifestyle_education_p1",
+      "word": "professorship",
+      "ipa": "/prəˈfesərʃɪp/",
+      "pos": "noun",
+      "meaningVi": "chức danh giáo sư",
+      "exampleEn": "He accepted a visiting professorship in Asian history.",
+      "exampleVi": "Ông ấy nhận lời làm giáo sư thỉnh giảng về lịch sử châu Á.",
+      "level": "C1"
+    }
+  ]
+}

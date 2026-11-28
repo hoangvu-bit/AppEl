@@ -1,0 +1,267 @@
+{
+  "deck": {
+    "id": "career_world_society_p1",
+    "category": "career",
+    "title": "Thế giới, Xã hội & Môi trường (P1)",
+    "subtitle": "Ngoại giao, chính quyền, bảo vệ môi trường và cứu hộ",
+    "level": "B1-C1",
+    "icon": "public",
+    "file": "career_02_world_society_p1.json",
+    "wordCount": 23
+  },
+  "words": [
+    {
+      "id": "career_world_society_p1_001",
+      "deckId": "career_world_society_p1",
+      "word": "geopolitical",
+      "ipa": "/ˌdʒiːəʊpəˈlɪtɪkl/",
+      "pos": "adjective",
+      "meaningVi": "thuộc địa chính trị",
+      "exampleEn": "Energy routes are shaped by geopolitical cooperation.",
+      "exampleVi": "Các tuyến năng lượng chịu ảnh hưởng từ hợp tác địa chính trị.",
+      "level": "C1"
+    },
+    {
+      "id": "career_world_society_p1_002",
+      "deckId": "career_world_society_p1",
+      "word": "escalation",
+      "ipa": "/ˌeskəˈleɪʃn/",
+      "pos": "noun",
+      "meaningVi": "sự leo thang căng thẳng",
+      "exampleEn": "Peace talks aim to prevent any border escalation.",
+      "exampleVi": "Đàm phán hòa bình nhằm ngăn chặn leo thang ở biên giới.",
+      "level": "C1"
+    },
+    {
+      "id": "career_world_society_p1_003",
+      "deckId": "career_world_society_p1",
+      "word": "authority",
+      "ipa": "/ɔːˈθɒrəti/",
+      "pos": "noun",
+      "meaningVi": "cơ quan thẩm quyền",
+      "exampleEn": "City authorities widened bike lanes to ease congestion.",
+      "exampleVi": "Chính quyền thành phố mở rộng làn xe đạp để giảm ùn tắc.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p1_004",
+      "deckId": "career_world_society_p1",
+      "word": "diplomatic",
+      "ipa": "/ˌdɪpləˈmætɪk/",
+      "pos": "adjective",
+      "meaningVi": "thuộc ngoại giao",
+      "exampleEn": "Both nations pledged open diplomatic dialogue this year.",
+      "exampleVi": "Hai quốc gia cam kết đối thoại ngoại giao cởi mở trong năm nay.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p1_005",
+      "deckId": "career_world_society_p1",
+      "word": "ambassador",
+      "ipa": "/æmˈbæsədər/",
+      "pos": "noun",
+      "meaningVi": "đại sứ ngoại giao",
+      "exampleEn": "The new ambassador presented cultural exchange proposals.",
+      "exampleVi": "Tân đại sứ đã trình bày các đề xuất giao lưu văn hóa.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p1_006",
+      "deckId": "career_world_society_p1",
+      "word": "federation",
+      "ipa": "/ˌfedəˈreɪʃn/",
+      "pos": "noun",
+      "meaningVi": "liên đoàn, liên bang",
+      "exampleEn": "The sports federation announced fair-play rules for youth.",
+      "exampleVi": "Liên đoàn thể thao công bố quy tắc chơi đẹp cho lứa trẻ.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p1_007",
+      "deckId": "career_world_society_p1",
+      "word": "environmental",
+      "ipa": "/ɪnˌvaɪrənˈmentl/",
+      "pos": "adjective",
+      "meaningVi": "thuộc về môi trường",
+      "exampleEn": "Volunteers joined a coastal environmental cleanup drive.",
+      "exampleVi": "Tình nguyện viên tham gia chiến dịch làm sạch môi trường biển.",
+      "level": "B1"
+    },
+    {
+      "id": "career_world_society_p1_008",
+      "deckId": "career_world_society_p1",
+      "word": "deforestation",
+      "ipa": "/ˌdiːˌfɒrɪˈsteɪʃn/",
+      "pos": "noun",
+      "meaningVi": "nạn phá rừng",
+      "exampleEn": "Satellite monitoring helps curb illegal rainforest deforestation.",
+      "exampleVi": "Giám sát vệ tinh giúp ngăn chặn nạn phá rừng nhiệt đới trái phép.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p1_009",
+      "deckId": "career_world_society_p1",
+      "word": "deterioration",
+      "ipa": "/dɪˌtɪəriəˈreɪʃn/",
+      "pos": "noun",
+      "meaningVi": "sự xuống cấp",
+      "exampleEn": "Early bridge maintenance prevents structural deterioration.",
+      "exampleVi": "Bảo trì cầu sớm giúp ngăn ngừa tình trạng xuống cấp kết cấu.",
+      "level": "C1"
+    },
+    {
+      "id": "career_world_society_p1_010",
+      "deckId": "career_world_society_p1",
+      "word": "firefighter",
+      "ipa": "/ˈfaɪərfaɪtər/",
+      "pos": "noun",
+      "meaningVi": "lính cứu hỏa",
+      "exampleEn": "Brave firefighters rescued two stranded hikers safely.",
+      "exampleVi": "Những người lính cứu hỏa dũng cảm đã giải cứu hai người leo núi.",
+      "level": "B1"
+    },
+    {
+      "id": "career_world_society_p1_011",
+      "deckId": "career_world_society_p1",
+      "word": "destructive",
+      "ipa": "/dɪˈstrʌktɪv/",
+      "pos": "adjective",
+      "meaningVi": "mang tính tàn phá",
+      "exampleEn": "Coastal mangroves weaken destructive ocean storm waves.",
+      "exampleVi": "Rừng ngập mặn ven biển làm suy yếu sóng bão tàn phá.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p1_012",
+      "deckId": "career_world_society_p1",
+      "word": "controversy",
+      "ipa": "/ˈkɒntrəvɜːrsi/",
+      "pos": "noun",
+      "meaningVi": "cuộc tranh cãi dư luận",
+      "exampleEn": "The zoning proposal sparked lively local controversy.",
+      "exampleVi": "Đề xuất quy hoạch đã làm dấy lên tranh cãi sôi nổi tại địa phương.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p1_013",
+      "deckId": "career_world_society_p1",
+      "word": "altercation",
+      "ipa": "/ˌɔːltərˈkeɪʃn/",
+      "pos": "noun",
+      "meaningVi": "cuộc tranh cãi lớn",
+      "exampleEn": "Security staff quickly calmed a minor altercation outside.",
+      "exampleVi": "Nhân viên an ninh nhanh chóng làm dịu cuộc cãi vã nhỏ bên ngoài.",
+      "level": "C1"
+    },
+    {
+      "id": "career_world_society_p1_014",
+      "deckId": "career_world_society_p1",
+      "word": "delegation",
+      "ipa": "/ˌdelɪˈɡeɪʃn/",
+      "pos": "noun",
+      "meaningVi": "phái đoàn đại diện",
+      "exampleEn": "A trade delegation visited solar factories on Monday.",
+      "exampleVi": "Một phái đoàn thương mại đã thăm các nhà máy điện mặt trời.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p1_015",
+      "deckId": "career_world_society_p1",
+      "word": "allegation",
+      "ipa": "/ˌæləˈɡeɪʃn/",
+      "pos": "noun",
+      "meaningVi": "lời cáo buộc",
+      "exampleEn": "Regulators opened an inquiry into the fraud allegation.",
+      "exampleVi": "Cơ quan quản lý mở cuộc điều tra về cáo buộc gian lận.",
+      "level": "C1"
+    },
+    {
+      "id": "career_world_society_p1_016",
+      "deckId": "career_world_society_p1",
+      "word": "blockade",
+      "ipa": "/blɒˈkeɪd/",
+      "pos": "noun",
+      "meaningVi": "sự phong tỏa",
+      "exampleEn": "Relief ships waited outside the harbor blockade.",
+      "exampleVi": "Các tàu cứu trợ chờ đợi bên ngoài khu vực phong tỏa cảng.",
+      "level": "C1"
+    },
+    {
+      "id": "career_world_society_p1_017",
+      "deckId": "career_world_society_p1",
+      "word": "breakthrough",
+      "ipa": "/ˈbreɪkθruː/",
+      "pos": "noun",
+      "meaningVi": "bước đột phá lớn",
+      "exampleEn": "Battery researchers announced a major charging breakthrough.",
+      "exampleVi": "Các nhà nghiên cứu pin công bố bước đột phá lớn về sạc nhanh.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p1_018",
+      "deckId": "career_world_society_p1",
+      "word": "broadcaster",
+      "ipa": "/ˈbrɔːdkɑːstər/",
+      "pos": "noun",
+      "meaningVi": "đài phát thanh, truyền hình",
+      "exampleEn": "The public broadcaster aired live coverage of the summit.",
+      "exampleVi": "Đài phát thanh công cộng phát sóng trực tiếp hội nghị thượng đỉnh.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p1_019",
+      "deckId": "career_world_society_p1",
+      "word": "criminal",
+      "ipa": "/ˈkrɪmɪnl/",
+      "pos": "noun",
+      "meaningVi": "tội phạm",
+      "exampleEn": "Cyber police tracked down the online financial criminal.",
+      "exampleVi": "Cảnh sát mạng đã truy tìm ra tên tội phạm tài chính trực tuyến.",
+      "level": "B1"
+    },
+    {
+      "id": "career_world_society_p1_020",
+      "deckId": "career_world_society_p1",
+      "word": "engulf",
+      "ipa": "/ɪnˈɡʌlf/",
+      "pos": "verb",
+      "meaningVi": "nhấn chìm, bao trùm",
+      "exampleEn": "Thick fog briefly engulfed the mountain valley at dawn.",
+      "exampleVi": "Sương mù dày đặc thoáng chốc bao trùm thung lũng lúc bình minh.",
+      "level": "C1"
+    },
+    {
+      "id": "career_world_society_p1_021",
+      "deckId": "career_world_society_p1",
+      "word": "environment",
+      "ipa": "/ɪnˈvaɪrənmənt/",
+      "pos": "noun",
+      "meaningVi": "môi trường sống",
+      "exampleEn": "Recycling plastics helps protect the marine environment.",
+      "exampleVi": "Tái chế nhựa giúp bảo vệ môi trường biển.",
+      "level": "A2"
+    },
+    {
+      "id": "career_world_society_p1_022",
+      "deckId": "career_world_society_p1",
+      "word": "evacuation",
+      "ipa": "/ɪˌvækjuˈeɪʃn/",
+      "pos": "noun",
+      "meaningVi": "cuộc sơ tán khẩn cấp",
+      "exampleEn": "Coastal towns practiced a typhoon evacuation drill safely.",
+      "exampleVi": "Các thị trấn ven biển diễn tập sơ tán bão an toàn.",
+      "level": "B2"
+    },
+    {
+      "id": "career_world_society_p1_023",
+      "deckId": "career_world_society_p1",
+      "word": "extinguish",
+      "ipa": "/ɪkˈstɪŋɡwɪʃ/",
+      "pos": "verb",
+      "meaningVi": "dập tắt lửa",
+      "exampleEn": "Fire crews worked tirelessly to extinguish the warehouse blaze.",
+      "exampleVi": "Đội cứu hỏa nỗ lực hết sức để dập tắt đám cháy nhà kho.",
+      "level": "B2"
+    }
+  ]
+}

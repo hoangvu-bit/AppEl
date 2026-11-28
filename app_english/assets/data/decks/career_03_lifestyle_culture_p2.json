@@ -1,0 +1,267 @@
+{
+  "deck": {
+    "id": "career_lifestyle_culture_p2",
+    "category": "career",
+    "title": "Đời sống, Nghệ thuật & Văn hóa (P2)",
+    "subtitle": "Âm nhạc, hội họa, thời trang, thể thao và giải trí",
+    "level": "A2-C1",
+    "icon": "palette",
+    "file": "career_03_lifestyle_culture_p2.json",
+    "wordCount": 23
+  },
+  "words": [
+    {
+      "id": "career_lifestyle_culture_p2_001",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "inspiration",
+      "ipa": "/ˌɪnspəˈreɪʃn/",
+      "pos": "noun",
+      "meaningVi": "nguồn cảm hứng",
+      "exampleEn": "Mountain landscapes gave poets fresh creative inspiration.",
+      "exampleVi": "Cảnh núi non mang lại cho thi sĩ nguồn cảm hứng sáng tạo mới.",
+      "level": "B2"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_002",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "distinctive",
+      "ipa": "/dɪˈstɪŋktɪv/",
+      "pos": "adjective",
+      "meaningVi": "nét đặc trưng riêng biệt",
+      "exampleEn": "Each regional folk song carries a distinctive melody.",
+      "exampleVi": "Mỗi làn điệu dân ca vùng miền mang giai điệu đặc trưng riêng.",
+      "level": "B2"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_003",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "traditional",
+      "ipa": "/trəˈdɪʃənl/",
+      "pos": "adjective",
+      "meaningVi": "thuộc truyền thống",
+      "exampleEn": "Artisans weave traditional silk scarves on wooden looms.",
+      "exampleVi": "Nghệ nhân dệt khăn lụa truyền thống trên khung cửi gỗ.",
+      "level": "A2"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_004",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "photograph",
+      "ipa": "/ˈfəʊtəɡrɑːf/",
+      "pos": "noun",
+      "meaningVi": "bức ảnh chụp",
+      "exampleEn": "This black-and-white photograph captures the old market bridge.",
+      "exampleVi": "Bức ảnh đen trắng này ghi lại cây cầu chợ cổ xưa.",
+      "level": "A2"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_005",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "globally",
+      "ipa": "/ˈɡləʊbəli/",
+      "pos": "adverb",
+      "meaningVi": "trên toàn thế giới",
+      "exampleEn": "Traditional street food festivals are celebrated globally.",
+      "exampleVi": "Lễ hội ẩm thực đường phố truyền thống được yêu thích trên toàn cầu.",
+      "level": "B2"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_006",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "unofficial",
+      "ipa": "/ˌʌnəˈfɪʃl/",
+      "pos": "adjective",
+      "meaningVi": "không chính thức",
+      "exampleEn": "Fan clubs shared unofficial highlights after the match.",
+      "exampleVi": "Hội cổ động viên chia sẻ khoảnh khắc nổi bật sau trận đấu.",
+      "level": "B2"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_007",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "entertainment",
+      "ipa": "/ˌentərˈteɪnmənt/",
+      "pos": "noun",
+      "meaningVi": "sự giải trí",
+      "exampleEn": "Acoustic street concerts offer free evening entertainment.",
+      "exampleVi": "Các buổi hòa nhạc đường phố mang lại giải trí buổi tối miễn phí.",
+      "level": "B1"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_008",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "forlornness",
+      "ipa": "/fərˈlɔːrnnəs/",
+      "pos": "noun",
+      "meaningVi": "nỗi cô đơn, hiu quạnh",
+      "exampleEn": "Rainy twilight scenes conveyed gentle forlornness in the film.",
+      "exampleVi": "Cảnh hoàng hôn mưa gợi lên nỗi hiu quạnh nhẹ nhàng trong phim.",
+      "level": "C1"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_009",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "plaintively",
+      "ipa": "/ˈpleɪntɪvli/",
+      "pos": "adverb",
+      "meaningVi": "với giọng da diết, buồn bã",
+      "exampleEn": "A bamboo flute echoed plaintively across the evening lake.",
+      "exampleVi": "Tiếng sáo trúc vang lên da diết qua mặt hồ buổi chiều tà.",
+      "level": "C1"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_010",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "creativity",
+      "ipa": "/ˌkriːeɪˈtɪvəti/",
+      "pos": "noun",
+      "meaningVi": "sự sáng tạo",
+      "exampleEn": "Handicraft workshops nurture childhood creativity.",
+      "exampleVi": "Lớp học thủ công nuôi dưỡng sự sáng tạo của trẻ nhỏ.",
+      "level": "B2"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_011",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "moderation",
+      "ipa": "/ˌmɒdəˈreɪʃn/",
+      "pos": "noun",
+      "meaningVi": "sự điều độ, chừng mực",
+      "exampleEn": "Enjoy sweet festive desserts in healthy moderation.",
+      "exampleVi": "Hãy thưởng thức món tráng miệng lễ hội một cách điều độ.",
+      "level": "B2"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_012",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "illustration",
+      "ipa": "/ˌɪləˈstreɪʃn/",
+      "pos": "noun",
+      "meaningVi": "tranh minh họa",
+      "exampleEn": "Colorful watercolor illustrations bring children stories alive.",
+      "exampleVi": "Tranh minh họa màu nước sinh động làm câu chuyện thiếu nhi cuốn hút.",
+      "level": "B2"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_013",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "monochromatic",
+      "ipa": "/ˌmɒnəʊkrəˈmætɪk/",
+      "pos": "adjective",
+      "meaningVi": "đơn sắc",
+      "exampleEn": "Minimalist photographers favor clean monochromatic portraits.",
+      "exampleVi": "Nhiếp ảnh gia tối giản ưa chuộng chân dung đơn sắc tinh tế.",
+      "level": "C1"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_014",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "enthusiastic",
+      "ipa": "/ɪnˌθjuːziˈæstɪk/",
+      "pos": "adjective",
+      "meaningVi": "nhiệt tình, hào hứng",
+      "exampleEn": "An enthusiastic audience cheered after the final encore.",
+      "exampleVi": "Khán giả hào hứng vỗ tay vang dội sau tiết mục cuối.",
+      "level": "B2"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_015",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "asymmetrical",
+      "ipa": "/ˌeɪsɪˈmetrɪkl/",
+      "pos": "adjective",
+      "meaningVi": "bất đối xứng",
+      "exampleEn": "The gallery featured a striking asymmetrical ceramic vase.",
+      "exampleVi": "Phòng tranh trưng bày chiếc bình gốm bất đối xứng đầy ấn tượng.",
+      "level": "C1"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_016",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "contemporary",
+      "ipa": "/kənˈtemprəri/",
+      "pos": "adjective",
+      "meaningVi": "đương đại",
+      "exampleEn": "Contemporary Vietnamese painters blend silk with modern themes.",
+      "exampleVi": "Họa sĩ Việt Nam đương đại kết hợp chất liệu lụa với chủ đề hiện đại.",
+      "level": "B2"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_017",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "houndstooth",
+      "ipa": "/ˈhaʊndztuːθ/",
+      "pos": "noun",
+      "meaningVi": "họa tiết răng sói (thời trang)",
+      "exampleEn": "Classic houndstooth wool coats returned to autumn fashion.",
+      "exampleVi": "Áo khoác dạ họa tiết răng sói cổ điển trở lại làng thời trang thu.",
+      "level": "C1"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_018",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "theatrical",
+      "ipa": "/θiˈætrɪkl/",
+      "pos": "adjective",
+      "meaningVi": "thuộc về sân khấu kịch",
+      "exampleEn": "Students rehearsed a colorful theatrical play for spring.",
+      "exampleVi": "Sinh viên tập dượt vở kịch sân khấu rực rỡ cho mùa xuân.",
+      "level": "C1"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_019",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "attributable",
+      "ipa": "/əˈtrɪbjətəbl/",
+      "pos": "adjective",
+      "meaningVi": "có thể quy nguyên nhân cho",
+      "exampleEn": "The museum crowd boom was attributable to free Sunday entry.",
+      "exampleVi": "Lượng khách bảo tàng tăng mạnh là nhờ vé miễn phí Chủ nhật.",
+      "level": "C1"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_020",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "volleyball",
+      "ipa": "/ˈvɒlibɔːl/",
+      "pos": "noun",
+      "meaningVi": "môn bóng chuyền",
+      "exampleEn": "Friends gathered for beach volleyball every Saturday morning.",
+      "exampleVi": "Nhóm bạn tụ tập chơi bóng chuyền bãi biển mỗi sáng thứ Bảy.",
+      "level": "A2"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_021",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "extramarital",
+      "ipa": "/ˌekstrəˈmærɪtl/",
+      "pos": "adjective",
+      "meaningVi": "ngoài hôn nhân",
+      "exampleEn": "The classic novel explores family loyalty and extramarital drama.",
+      "exampleVi": "Cuốn tiểu thuyết kinh điển khai thác lòng chung thủy và biến cố gia đình.",
+      "level": "C1"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_022",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "honorary",
+      "ipa": "/ˈɒnərəri/",
+      "pos": "adjective",
+      "meaningVi": "mang tính danh dự",
+      "exampleEn": "The festival gave an honorary award to the veteran filmmaker.",
+      "exampleVi": "Liên hoan phim trao giải thưởng danh dự cho đạo diễn gạo cội.",
+      "level": "C1"
+    },
+    {
+      "id": "career_lifestyle_culture_p2_023",
+      "deckId": "career_lifestyle_culture_p2",
+      "word": "street",
+      "ipa": "/striːt/",
+      "pos": "noun",
+      "meaningVi": "con đường phố",
+      "exampleEn": "Lantern decorations brightened the old pedestrian street.",
+      "exampleVi": "Đèn lồng trang trí thắp sáng con phố đi bộ cổ kính.",
+      "level": "A2"
+    }
+  ]
+}

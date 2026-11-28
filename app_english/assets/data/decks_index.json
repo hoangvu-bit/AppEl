@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "totalDecks": 18,
+  "totalWords": 564,
+  "categories": [
+    {
+      "id": "basic",
+      "label": "Tiếng Anh Cơ Bản"
+    },
+    {
+      "id": "toeic",
+      "label": "Luyện Thi TOEIC"
+    },
+    {
+      "id": "career",
+      "label": "Chuyên Ngành & Xã Hội"
+    }
+  ],
+  "decks": [
+    {
+      "id": "toeic_contracts",
+      "category": "toeic",
+      "title": "TOEIC 01: Hợp đồng & Thỏa thuận",
+      "subtitle": "Điều khoản, ký kết, gia hạn và đàm phán",
+      "level": "B1-B2",
+      "icon": "description",
+      "imageAsset": "assets/image/topics/toeic_01_contracts.webp",
+      "assetPath": "assets/data/toeic/toeic_01_contracts.json",
+      "wordCount": 32
+    },
+    {
+      "id": "toeic_office_meetings",
+      "category": "toeic",
+      "title": "TOEIC 02: Văn phòng & Họp hành",
+      "subtitle": "Lịch họp, thông báo, điều phối công việc hằng ngày",
+      "level": "A2-B2",
+      "icon": "meeting_room",
+      "imageAsset": "assets/image/topics/toeic_02_office_meetings.webp",
+      "assetPath": "assets/data/toeic/toeic_02_office_meetings.json",
+      "wordCount": 39
+    },
+    {
+      "id": "toeic_hr_recruiting",
+      "category": "toeic",
+      "title": "TOEIC 03: Nhân sự & Tuyển dụng",
+      "subtitle": "Ứng tuyển, phỏng vấn, phúc lợi và đánh giá năng lực",
+      "level": "A2-B2",
+      "icon": "groups",
+      "imageAsset": "assets/image/topics/toeic_03_hr_recruiting.webp",
+      "assetPath": "assets/data/toeic/toeic_03_hr_recruiting.json",
+      "wordCount": 38
+    },
+    {
+      "id": "toeic_marketing_sales",
+      "category": "toeic",
+      "title": "TOEIC 04: Tiếp thị & Bán hàng",
+      "subtitle": "Chiến dịch quảng bá, khách hàng mục tiêu và doanh số",
+      "level": "A2-B2",
+      "icon": "campaign",
+      "imageAsset": "assets/image/topics/toeic_04_marketing_sales.webp",
+      "assetPath": "assets/data/toeic/toeic_04_marketing_sales.json",
+      "wordCount": 38
+    },
+    {
+      "id": "toeic_finance_accounting",
+      "category": "toeic",
+      "title": "TOEIC 05: Tài chính & Kế toán",
+      "subtitle": "Ngân sách, hóa đơn, kiểm toán và báo cáo tài chính",
+      "level": "B1-B2",
+      "icon": "account_balance",
+      "imageAsset": "assets/image/topics/toeic_05_finance_accounting.webp",
+      "assetPath": "assets/data/toeic/toeic_05_finance_accounting.json",
+      "wordCount": 35
+    },
+    {
+      "id": "toeic_logistics_shipping",
+      "category": "toeic",
+      "title": "TOEIC 06: Vận chuyển & Kho vận",
+      "subtitle": "Giao nhận, tồn kho, hải quan và chuỗi cung ứng",
+      "level": "A2-B2",
+      "icon": "local_shipping",
+      "imageAsset": "assets/image/topics/toeic_06_logistics_shipping.webp",
+      "assetPath": "assets/data/toeic/toeic_06_logistics_shipping.json",
+      "wordCount": 34
+    },
+    {
+      "id": "toeic_customer_warranty",
+      "category": "toeic",
+      "title": "TOEIC 07: Khách hàng & Bảo hành",
+      "subtitle": "Chăm sóc khách hàng, đổi trả, khiếu nại và bảo hành",
+      "level": "A2-B2",
+      "icon": "support_agent",
+      "imageAsset": "assets/image/topics/toeic_07_customer_warranty.webp",
+      "assetPath": "assets/data/toeic/toeic_07_customer_warranty.json",
+      "wordCount": 34
+    },
+    {
+      "id": "toeic_travel_hotels",
+      "category": "toeic",
+      "title": "TOEIC 08: Công tác & Khách sạn",
+      "subtitle": "Lịch trình bay, đặt phòng, dịch vụ lưu trú và sân bay",
+      "level": "A2-B2",
+      "icon": "flight_takeoff",
+      "imageAsset": "assets/image/topics/toeic_08_travel_hotels.webp",
+      "assetPath": "assets/data/toeic/toeic_08_travel_hotels.json",
+      "wordCount": 34
+    },
+    {
+      "id": "toeic_it_technology",
+      "category": "toeic",
+      "title": "TOEIC 09: Công nghệ & Hệ thống IT",
+      "subtitle": "Phần mềm, dữ liệu, bảo mật và vận hành hệ thống văn phòng",
+      "level": "A2-B2",
+      "icon": "computer",
+      "imageAsset": "assets/image/topics/toeic_09_it_technology.webp",
+      "assetPath": "assets/data/toeic/toeic_09_it_technology.json",
+      "wordCount": 39
+    },
+    {
+      "id": "toeic_manufacturing_quality",
+      "category": "toeic",
+      "title": "TOEIC 10: Sản xuất & Chất lượng",
+      "subtitle": "Nhà máy, dây chuyền, kiểm định và an toàn lao động",
+      "level": "B1-B2",
+      "icon": "precision_manufacturing",
+      "imageAsset": "assets/image/topics/toeic_10_manufacturing_quality.webp",
+      "assetPath": "assets/data/toeic/toeic_10_manufacturing_quality.json",
+      "wordCount": 36
+    },
+    {
+      "id": "basic_daily_communication",
+      "category": "basic",
+      "title": "Cơ bản 01: Giao tiếp & Từ vựng thông dụng",
+      "subtitle": "Động từ, danh từ thiết yếu thường dùng hằng ngày",
+      "level": "A2-B2",
+      "icon": "chat_bubble_outline",
+      "imageAsset": "assets/image/topics/basic_01_daily.webp",
+      "assetPath": "assets/data/decks/basic_01_daily_communication.json",
+      "wordCount": 30
+    },
+    {
+      "id": "basic_essential_modifiers",
+      "category": "basic",
+      "title": "Cơ bản 02: Tính từ & Trạng từ phổ biến (P1)",
+      "subtitle": "Các từ bổ nghĩa quan trọng giúp diễn đạt tự nhiên",
+      "level": "A2-B2",
+      "icon": "tune",
+      "imageAsset": "assets/image/basic_02_home_family.webp",
+      "assetPath": "assets/data/decks/basic_02_essential_modifiers.json",
+      "wordCount": 32
+    },
+    {
+      "id": "basic_advanced_modifiers",
+      "category": "basic",
+      "title": "Cơ bản 03: Tính từ & Trạng từ học thuật (P2)",
+      "subtitle": "Mở rộng diễn đạt chính xác trong đọc hiểu báo chí",
+      "level": "B1-C1",
+      "icon": "auto_awesome",
+      "imageAsset": "assets/image/basic_03_food_dining.webp",
+      "assetPath": "assets/data/decks/basic_03_advanced_modifiers.json",
+      "wordCount": 18
+    },
+    {
+      "id": "career_science_health",
+      "category": "career",
+      "title": "Khoa học, Y tế & Khí tượng",
+      "subtitle": "Nghiên cứu y khoa, dinh dưỡng, sinh học và thời tiết",
+      "level": "B1-C1",
+      "icon": "science",
+      "imageAsset": "assets/image/topics/career_01_science_health.webp",
+      "assetPath": "assets/data/decks/career_01_science_health.json",
+      "wordCount": 30
+    },
+    {
+      "id": "career_world_society_p1",
+      "category": "career",
+      "title": "Thế giới, Xã hội & Môi trường (P1)",
+      "subtitle": "Ngoại giao, chính quyền, bảo vệ môi trường và cứu hộ",
+      "level": "B1-C1",
+      "icon": "public",
+      "imageAsset": "assets/image/topics/career_02_world_society.webp",
+      "assetPath": "assets/data/decks/career_02_world_society_p1.json",
+      "wordCount": 23
+    },
+    {
+      "id": "career_world_society_p2",
+      "category": "career",
+      "title": "Thế giới, Xã hội & Pháp luật (P2)",
+      "subtitle": "Tin tức thời sự, địa lý, truyền thông và pháp lý",
+      "level": "B1-C1",
+      "icon": "gavel",
+      "imageAsset": "assets/image/career_03_news_media.webp",
+      "assetPath": "assets/data/decks/career_02_world_society_p2.json",
+      "wordCount": 21
+    },
+    {
+      "id": "career_lifestyle_education_p1",
+      "category": "career",
+      "title": "Đời sống, Giáo dục & Cộng đồng (P1)",
+      "subtitle": "Trường học, kỷ niệm, khảo cổ và sinh hoạt cộng đồng",
+      "level": "A2-C1",
+      "icon": "local_library",
+      "imageAsset": "assets/image/basic_04_education_study.webp",
+      "assetPath": "assets/data/decks/career_03_lifestyle_education_p1.json",
+      "wordCount": 28
+    },
+    {
+      "id": "career_lifestyle_culture_p2",
+      "category": "career",
+      "title": "Đời sống, Nghệ thuật & Văn hóa (P2)",
+      "subtitle": "Âm nhạc, hội họa, thời trang, thể thao và giải trí",
+      "level": "A2-C1",
+      "icon": "palette",
+      "imageAsset": "assets/image/topics/career_03_lifestyle_culture.webp",
+      "assetPath": "assets/data/decks/career_03_lifestyle_culture_p2.json",
+      "wordCount": 23
+    }
+  ]
+}

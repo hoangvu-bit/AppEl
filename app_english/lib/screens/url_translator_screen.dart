@@ -92,6 +92,7 @@ class _UrlTranslatorScreenState extends State<UrlTranslatorScreen> {
 
   Future<void> _loadHistory() async {
     final list = await ArticleService.instance.getSavedCustomArticles();
+    list.sort((a, b) => b.sortDateTime.compareTo(a.sortDateTime));
     if (mounted) {
       setState(() {
         _historyArticles = list;
@@ -124,11 +125,16 @@ class _UrlTranslatorScreenState extends State<UrlTranslatorScreen> {
   }
 
   Future<void> _startTranslation() async {
-    final url = _urlController.text.trim();
-    if (url.isEmpty || !url.startsWith('http')) {
+    var url = _urlController.text.trim();
+    if (url.isNotEmpty && !url.startsWith('http://') && !url.startsWith('https://')) {
+      url = 'https://$url';
+      _urlController.text = url;
+    }
+    final parsedUri = Uri.tryParse(url);
+    if (url.isEmpty || parsedUri == null || !parsedUri.hasAuthority) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Vui lòng nhập đường dẫn URL hợp lệ (bắt đầu bằng http:// hoặc https://)'),
+          content: Text('Vui lòng nhập đường dẫn URL hợp lệ (ví dụ: https://vnexpress.net/...)'),
           backgroundColor: Colors.redAccent,
         ),
       );
@@ -194,7 +200,7 @@ class _UrlTranslatorScreenState extends State<UrlTranslatorScreen> {
               ],
             ),
             content: Text(
-              '$e\n\n💡 Mẹo:\n• Hãy kiểm tra lại xem máy tính đã chạy "node server.js" chưa.\n• Thử với các trang báo phổ biến như VnExpress, Dân Trí, VietnamNet bằng cách chạm vào các gợi ý mẫu bên dưới.',
+              '$e\n\n💡 Gợi ý:\n• Kiểm tra xem điện thoại của bạn đã bật Wi-Fi hoặc 4G/5G chưa.\n• Bạn có thể dán trực tiếp link bài viết cụ thể từ các báo (VnExpress, TechCrunch, The Guardian, Dân Trí, Tuổi Trẻ...).\n• Nếu muốn đồng bộ với MySQL trên máy tính, chạm vào biểu tượng kết nối ở góc phải trên cùng để nhập IP máy tính.',
               style: const TextStyle(fontSize: 14, height: 1.4),
             ),
             actions: [
@@ -207,6 +213,74 @@ class _UrlTranslatorScreenState extends State<UrlTranslatorScreen> {
         );
       }
     }
+  }
+
+  Future<void> _showServerConfigDialog() async {
+    final currentIp = await ArticleService.instance.getCustomBackendIp() ?? '';
+    final ipController = TextEditingController(text: currentIp);
+
+    if (!mounted) return;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Row(
+          children: const [
+            Icon(Icons.wifi_rounded, color: Color(0xFF0284C7)),
+            SizedBox(width: 8),
+            Text('Kết nối Máy tính (Tùy chọn)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Ứng dụng đã hỗ trợ chế độ Độc lập (Standalone) - tự động cào bài và dịch trực tiếp trên điện thoại không cần máy tính.',
+              style: TextStyle(fontSize: 13, color: Color(0xFF64748B), height: 1.4),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Nếu bạn muốn kết nối với MySQL backend trên máy tính (cùng mạng Wi-Fi), hãy nhập địa chỉ IP của máy tính:',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: ipController,
+              decoration: InputDecoration(
+                hintText: 'Ví dụ: 172.16.0.88',
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              await ArticleService.instance.setCustomBackendIp('');
+            },
+            child: const Text('Mặc định', style: TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF0284C7),
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () async {
+              final newIp = ipController.text.trim();
+              Navigator.pop(ctx);
+              await ArticleService.instance.setCustomBackendIp(newIp);
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Đã cập nhật IP máy tính thành công!')),
+              );
+            },
+            child: const Text('Lưu'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _onWordTapped(String word, String sentence) async {
@@ -263,6 +337,14 @@ class _UrlTranslatorScreenState extends State<UrlTranslatorScreen> {
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.wifi_rounded, color: Color(0xFF0284C7)),
+            tooltip: 'Kết nối máy tính (Tùy chọn)',
+            onPressed: _showServerConfigDialog,
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
@@ -715,7 +797,7 @@ class _UrlTranslatorScreenState extends State<UrlTranslatorScreen> {
                         overflow: TextOverflow.ellipsis,
                       ),
                       subtitle: Text(
-                        art.titleVi.isNotEmpty ? art.titleVi : art.category,
+                        '${art.formattedDate} • ${art.category}${art.titleVi.isNotEmpty ? ' • ${art.titleVi}' : ''}',
                         style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

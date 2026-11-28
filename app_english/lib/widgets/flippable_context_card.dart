@@ -162,7 +162,7 @@ class _FlippableContextCardState extends State<FlippableContextCard>
               ),
               const SizedBox(width: 8),
               const Text(
-                'TRÍCH XUẤT TỪ BÀI BÁO',
+                'CÂU VÍ DỤ MINH HỌA',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
