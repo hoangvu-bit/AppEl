@@ -1,9 +1,12 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../models/app_models.dart';
+import '../theme/app_theme.dart';
 
-/// Thẻ từ vựng kiểu phím bấm 3D (Duolingo-style) hỗ trợ hiệu ứng nhấn lún,
-/// pop phóng to + pháo tia sáng khi khớp đúng, rung ngang khi sai và mờ dần.
+/// Thẻ từ vựng xúc giác (Tactile Editorial Tile) với các vi tương tác mượt mà:
+/// - Nhấn & chọn: đàn hồi nhẹ kiểu lò xo (spring scale bounce) + viền nhấn Oxford Cobalt
+/// - Khớp sai: rung ngang dịu mắt + viền đỏ trầm
+/// - Khớp đúng: tỏa sáng dịu rồi thu nhỏ + mờ dần mượt mà
 class WordMatchCard extends StatefulWidget {
   final WordDefinition wordDef;
   final bool isEnglishSide;
@@ -30,36 +33,58 @@ class WordMatchCard extends StatefulWidget {
 
 class _WordMatchCardState extends State<WordMatchCard>
     with TickerProviderStateMixin {
+  late final AnimationController _selectController;
   late final AnimationController _popController;
   late final AnimationController _shakeController;
-  late final Animation<double> _scaleAnimation;
+  late final Animation<double> _selectBounceScale;
+  late final Animation<double> _matchPopScale;
   bool _isPressed = false;
 
   @override
   void initState() {
     super.initState();
+    _selectController = AnimationController(
+      vsync: this,
+      duration: AppMotion.normal,
+    );
     _popController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 360),
+      duration: AppMotion.slow,
     );
     _shakeController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 350),
+      duration: AppMotion.feedbackShake,
     );
 
-    _scaleAnimation = TweenSequence<double>([
+    _selectBounceScale = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween<double>(begin: 1.0, end: 1.06)
-            .chain(CurveTween(curve: Curves.elasticOut)),
+        tween: Tween<double>(begin: 0.95, end: 1.045)
+            .chain(CurveTween(curve: Curves.easeOutCubic)),
+        weight: 46,
+      ),
+      TweenSequenceItem(
+        tween: Tween<double>(begin: 1.045, end: 1.0)
+            .chain(CurveTween(curve: Curves.easeOutBack)),
+        weight: 54,
+      ),
+    ]).animate(_selectController);
+
+    _matchPopScale = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween<double>(begin: 1.0, end: 1.055)
+            .chain(CurveTween(curve: Curves.easeOutBack)),
         weight: 45,
       ),
       TweenSequenceItem(
-        tween: Tween<double>(begin: 1.06, end: 1.0)
-            .chain(CurveTween(curve: Curves.easeOut)),
+        tween: Tween<double>(begin: 1.055, end: 1.0)
+            .chain(CurveTween(curve: Curves.easeOutCubic)),
         weight: 55,
       ),
     ]).animate(_popController);
 
+    if (widget.isSelected) {
+      _selectController.value = 1.0;
+    }
     if (widget.isMatched) {
       _popController.value = 1.0;
     }
@@ -68,6 +93,12 @@ class _WordMatchCardState extends State<WordMatchCard>
   @override
   void didUpdateWidget(covariant WordMatchCard oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.isSelected && !oldWidget.isSelected && !widget.isMatched) {
+      _selectController.forward(from: 0.0);
+    } else if (!widget.isSelected && oldWidget.isSelected) {
+      _selectController.value = 1.0;
+    }
+
     if (widget.isMatched && !oldWidget.isMatched) {
       _isPressed = false;
       _popController.forward(from: 0.0);
@@ -83,6 +114,7 @@ class _WordMatchCardState extends State<WordMatchCard>
 
   @override
   void dispose() {
+    _selectController.dispose();
     _popController.dispose();
     _shakeController.dispose();
     super.dispose();
@@ -90,59 +122,74 @@ class _WordMatchCardState extends State<WordMatchCard>
 
   @override
   Widget build(BuildContext context) {
-    // Khác biệt tông màu nhẹ giữa cột Tiếng Anh (xanh indigo nhạt) và Tiếng Việt (xanh mint nhạt)
-    Color bgColor = widget.isEnglishSide
-        ? const Color(0xFFF5F8FF)
-        : const Color(0xFFF3FBF7);
-    Color borderColor = widget.isEnglishSide
-        ? const Color(0xFFC7D2FE)
-        : const Color(0xFFA7F3D0);
-    Color lipColor = widget.isEnglishSide
-        ? const Color(0xFF94A3B8)
-        : const Color(0xFF6EE7B7);
-    Color textColor = widget.isEnglishSide
-        ? const Color(0xFF0F172A)
-        : const Color(0xFF064E3B);
-    double borderWidth = 1.6;
+    Color bgColor = widget.isEnglishSide ? AppColors.surface : AppColors.surfaceSubtle;
+    Color borderColor = AppColors.hairline;
+    Color textColor = widget.isEnglishSide ? AppColors.ink : AppColors.inkSecondary;
+    double borderWidth = AppElevation.hairlineWidth;
+    List<BoxShadow>? shadows = [
+      const BoxShadow(
+        color: Color(0x09141413),
+        blurRadius: 6,
+        offset: Offset(0, 2),
+      ),
+    ];
 
     if (widget.isMatched) {
-      bgColor = const Color(0xFFDCFCE7);
-      borderColor = const Color(0xFF10B981);
-      lipColor = const Color(0xFF059669);
-      textColor = const Color(0xFF065F46);
-      borderWidth = 2.0;
+      bgColor = AppColors.successSoft;
+      borderColor = AppColors.success;
+      textColor = AppColors.success;
+      borderWidth = 1.6;
+      shadows = [
+        BoxShadow(
+          color: AppColors.success.withValues(alpha: 0.26),
+          blurRadius: 16,
+          spreadRadius: 2,
+          offset: const Offset(0, 2),
+        ),
+      ];
     } else if (widget.isWrong) {
-      bgColor = const Color(0xFFFEE2E2);
-      borderColor = const Color(0xFFEF4444);
-      lipColor = const Color(0xFFB91C1C);
-      textColor = const Color(0xFF7F1D1D);
-      borderWidth = 2.0;
+      bgColor = AppColors.errorSoft;
+      borderColor = AppColors.error;
+      textColor = AppColors.error;
+      borderWidth = 1.6;
+      shadows = [
+        BoxShadow(
+          color: AppColors.error.withValues(alpha: 0.16),
+          blurRadius: 10,
+          offset: const Offset(0, 2),
+        ),
+      ];
     } else if (widget.isSelected) {
-      bgColor = const Color(0xFFE0E7FF);
-      borderColor = const Color(0xFF4F46E5);
-      lipColor = const Color(0xFF3730A3);
-      textColor = const Color(0xFF1E1B4B);
-      borderWidth = 2.0;
+      bgColor = AppColors.accentSoft;
+      borderColor = AppColors.accent;
+      textColor = AppColors.accentHover;
+      borderWidth = 1.6;
+      shadows = [
+        BoxShadow(
+          color: AppColors.accent.withValues(alpha: 0.16),
+          blurRadius: 10,
+          offset: const Offset(0, 3),
+        ),
+      ];
     }
 
     final bool isDepressed =
-        widget.isSelected || (_isPressed && !widget.isMatched && !widget.isWrong);
-    final double lipHeight = isDepressed ? 1.0 : 4.0;
-    final double translateY = isDepressed ? 3.0 : 0.0;
+        _isPressed && !widget.isMatched && !widget.isWrong;
 
     final bool showPosTag = widget.isEnglishSide &&
         widget.wordDef.partOfSpeech.trim().isNotEmpty &&
         widget.wordDef.partOfSpeech.trim().toLowerCase() != 'word';
 
-    final Widget keycap = IgnorePointer(
+    final Widget tileContent = IgnorePointer(
       ignoring: widget.isMatched,
       child: AnimatedOpacity(
         opacity: widget.isFadingOut ? 0.0 : 1.0,
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOut,
-        child: Padding(
-          // Chừa đúng 4px cho phần gờ nổi đáy phím 3D để tổng chiều cao slot không đổi khi nhấn lún
-          padding: const EdgeInsets.only(bottom: 4.0),
+        duration: AppMotion.normal,
+        curve: AppMotion.exit,
+        child: AnimatedScale(
+          scale: widget.isFadingOut ? 0.88 : (isDepressed ? 0.965 : 1.0),
+          duration: widget.isFadingOut ? AppMotion.normal : AppMotion.micro,
+          curve: widget.isFadingOut ? AppMotion.exit : AppMotion.tactile,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTapDown: (_) {
@@ -162,23 +209,16 @@ class _WordMatchCardState extends State<WordMatchCard>
             },
             onTap: widget.onTap,
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 90),
-              curve: Curves.easeOut,
-              transform: Matrix4.translationValues(0.0, translateY, 0.0),
+              duration: AppMotion.fast,
+              curve: AppMotion.tactile,
               width: double.infinity,
               height: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: bgColor,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: AppRadius.card,
                 border: Border.all(color: borderColor, width: borderWidth),
-                boxShadow: [
-                  BoxShadow(
-                    color: lipColor,
-                    offset: Offset(0.0, lipHeight),
-                    blurRadius: 0.0,
-                  ),
-                ],
+                boxShadow: shadows,
               ),
               child: Center(
                 child: Column(
@@ -192,37 +232,44 @@ class _WordMatchCardState extends State<WordMatchCard>
                       textAlign: TextAlign.center,
                       maxLines: widget.isEnglishSide ? 2 : 3,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: widget.isEnglishSide ? 15 : 13.5,
-                        fontWeight:
-                            widget.isEnglishSide ? FontWeight.w800 : FontWeight.w600,
-                        color: textColor,
-                        height: 1.22,
-                      ),
+                      style: widget.isEnglishSide
+                          ? AppTypography.cardHeadline.copyWith(
+                              fontSize: 15.5,
+                              height: 1.22,
+                              color: textColor,
+                            )
+                          : AppTypography.bodyUi.copyWith(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              height: 1.24,
+                              color: textColor,
+                            ),
                     ),
                     if (showPosTag) ...[
                       const SizedBox(height: 3),
                       Container(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 1.5,
+                        ),
                         decoration: BoxDecoration(
                           color: widget.isSelected
-                              ? const Color(0xFFC7D2FE)
+                              ? AppColors.accent.withValues(alpha: 0.12)
                               : (widget.isMatched
-                                  ? const Color(0xFFBBF7D0)
-                                  : const Color(0xFFE0E7FF)),
-                          borderRadius: BorderRadius.circular(8),
+                                  ? AppColors.successBorder.withValues(alpha: 0.65)
+                                  : AppColors.paperAlt),
+                          borderRadius: AppRadius.control,
                         ),
                         child: Text(
                           widget.wordDef.partOfSpeech.trim().toLowerCase(),
-                          style: TextStyle(
+                          style: AppTypography.metaLabel.copyWith(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
                             color: widget.isSelected
-                                ? const Color(0xFF312E81)
+                                ? AppColors.accentHover
                                 : (widget.isMatched
-                                    ? const Color(0xFF047857)
-                                    : const Color(0xFF4338CA)),
+                                    ? AppColors.success
+                                    : AppColors.muted),
                           ),
                         ),
                       ),
@@ -237,19 +284,29 @@ class _WordMatchCardState extends State<WordMatchCard>
     );
 
     return AnimatedBuilder(
-      animation: Listenable.merge([_popController, _shakeController]),
+      animation: Listenable.merge([
+        _selectController,
+        _popController,
+        _shakeController,
+      ]),
       builder: (context, child) {
         final double dx = widget.isWrong
             ? math.sin(_shakeController.value * math.pi * 4) *
-                8.0 *
+                7.0 *
                 (1.0 - _shakeController.value)
             : 0.0;
-        final double scale = widget.isMatched ? _scaleAnimation.value : 1.0;
+
+        double dynamicScale = 1.0;
+        if (widget.isMatched) {
+          dynamicScale = _matchPopScale.value;
+        } else if (widget.isSelected && _selectController.isAnimating) {
+          dynamicScale = _selectBounceScale.value;
+        }
 
         return Transform.translate(
           offset: Offset(dx, 0.0),
           child: Transform.scale(
-            scale: scale,
+            scale: dynamicScale,
             child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -260,7 +317,9 @@ class _WordMatchCardState extends State<WordMatchCard>
                   Positioned.fill(
                     child: IgnorePointer(
                       child: CustomPaint(
-                        painter: _MatchSparklePainter(progress: _popController.value),
+                        painter: _MatchSparklePainter(
+                          progress: _popController.value,
+                        ),
                       ),
                     ),
                   ),
@@ -269,7 +328,7 @@ class _WordMatchCardState extends State<WordMatchCard>
           ),
         );
       },
-      child: keycap,
+      child: tileContent,
     );
   }
 }
@@ -285,21 +344,23 @@ class _MatchSparklePainter extends CustomPainter {
     if (opacity <= 0.02) return;
 
     final Offset center = Offset(size.width / 2, size.height / 2);
-    final double maxRadius = math.min(size.width, size.height) * 0.68;
+    final double maxRadius = math.min(size.width, size.height) * 0.65;
     const int particleCount = 8;
 
     for (int i = 0; i < particleCount; i++) {
       final double angle = (i * 2 * math.pi / particleCount) + 0.3;
-      final double dist = (0.28 + 0.72 * Curves.easeOut.transform(progress)) * maxRadius;
-      final Offset pos = center + Offset(math.cos(angle) * dist * 1.35, math.sin(angle) * dist);
-      final bool isGold = i.isEven;
+      final double dist =
+          (0.28 + 0.72 * Curves.easeOut.transform(progress)) * maxRadius;
+      final Offset pos = center +
+          Offset(math.cos(angle) * dist * 1.32, math.sin(angle) * dist);
+      final bool isAmber = i.isEven;
       final Paint paint = Paint()
-        ..color = (isGold ? const Color(0xFFF59E0B) : const Color(0xFF10B981))
-            .withValues(alpha: opacity)
+        ..color = (isAmber ? AppColors.warning : AppColors.success)
+            .withValues(alpha: opacity * 0.85)
         ..style = PaintingStyle.fill;
 
-      final double r = (1.0 - progress * 0.5) * (isGold ? 4.2 : 3.2);
-      if (isGold) {
+      final double r = (1.0 - progress * 0.5) * (isAmber ? 3.8 : 2.8);
+      if (isAmber) {
         _drawMiniStar(canvas, pos, r, paint);
       } else {
         canvas.drawCircle(pos, r, paint);
@@ -311,9 +372,10 @@ class _MatchSparklePainter extends CustomPainter {
     final Path path = Path();
     const int points = 4;
     for (int i = 0; i < points * 2; i++) {
-      final double r = i.isEven ? radius * 1.4 : radius * 0.55;
+      final double r = i.isEven ? radius * 1.35 : radius * 0.52;
       final double angle = i * math.pi / points;
-      final Offset p = center + Offset(math.cos(angle) * r, math.sin(angle) * r);
+      final Offset p =
+          center + Offset(math.cos(angle) * r, math.sin(angle) * r);
       if (i == 0) {
         path.moveTo(p.dx, p.dy);
       } else {

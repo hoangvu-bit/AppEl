@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import '../models/app_models.dart';
 import '../services/dictionary_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/mascot_widget.dart';
 import '../widgets/word_match_card.dart';
 import '../widgets/word_match_mascot.dart';
 
@@ -18,9 +20,9 @@ class WordMatchGameScreen extends StatefulWidget {
 
   const WordMatchGameScreen({
     super.key,
-    required this.source,
-    required this.pairCount,
-    required this.difficulty,
+    this.source = WordMatchSource.combined,
+    this.pairCount = 10,
+    this.difficulty = WordMatchDifficulty.standard,
     this.customWords,
     this.customTitle,
   });
@@ -116,6 +118,7 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
   }
 
   void _toggleMute() {
+    HapticFeedback.selectionClick();
     setState(() {
       _isMuted = !_isMuted;
     });
@@ -393,7 +396,7 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
       _isMascotWrong = true;
 
       _wrongResetTimer?.cancel();
-      _wrongResetTimer = Timer(const Duration(milliseconds: 350), () {
+      _wrongResetTimer = Timer(AppMotion.feedbackShake, () {
         if (mounted && !_isFinished) {
           setState(() {
             _wrongLeftIndex = null;
@@ -422,29 +425,41 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
     final shouldExit = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
+        backgroundColor: AppColors.paper,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.featureCard,
+          side: const BorderSide(color: AppColors.hairline, width: AppElevation.hairlineWidth),
+        ),
+        title: Row(
           children: [
-            Icon(Icons.logout_rounded, color: Color(0xFFDC2626)),
-            SizedBox(width: 8),
-            Text('Thoát bài kiểm tra?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const Icon(Icons.logout_rounded, color: AppColors.error, size: 22),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: Text(
+                'Thoát bài kiểm tra?',
+                style: AppTypography.cardHeadline.copyWith(fontSize: 18),
+              ),
+            ),
           ],
         ),
-        content: const Text(
+        content: Text(
           'Tiến độ ghép từ của lượt chơi hiện tại sẽ không được lưu lại. Bạn có chắc chắn muốn thoát?',
-          style: TextStyle(fontSize: 14, color: Color(0xFF475569), height: 1.4),
+          style: AppTypography.bodyUi,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Tiếp tục chơi', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(
+              'Tiếp tục chơi',
+              style: AppTypography.labelStrong.copyWith(color: AppColors.accent),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
+              backgroundColor: AppColors.error,
               foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              elevation: AppElevation.none,
+              shape: RoundedRectangleBorder(borderRadius: AppRadius.panel),
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Thoát', style: TextStyle(fontWeight: FontWeight.w700)),
@@ -470,65 +485,70 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
     final bool isLowTime = _remainingSeconds < 10;
 
     return AppBar(
-      backgroundColor: Colors.white,
-      elevation: 0,
-      scrolledUnderElevation: 0,
+      backgroundColor: AppColors.paper,
+      surfaceTintColor: Colors.transparent,
+      elevation: AppElevation.none,
+      scrolledUnderElevation: AppElevation.none,
       toolbarHeight: 54,
       leading: IconButton(
         onPressed: _confirmExit,
-        icon: const Icon(Icons.close_rounded, color: Color(0xFF475569), size: 24),
+        icon: const Icon(Icons.close_rounded, color: AppColors.inkSecondary, size: 22),
         tooltip: 'Thoát',
       ),
       title: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           AnimatedScale(
-            scale: isLowTime ? 1.06 : 1.0,
-            duration: const Duration(milliseconds: 220),
+            scale: isLowTime ? 1.05 : 1.0,
+            duration: AppMotion.fast,
+            curve: AppMotion.tactile,
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
+              duration: AppMotion.fast,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
-                color: isLowTime ? const Color(0xFFFEE2E2) : const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(12),
+                color: isLowTime ? AppColors.errorSoft : AppColors.paperAlt,
+                borderRadius: AppRadius.fullPill,
                 border: Border.all(
-                  color: isLowTime ? const Color(0xFFEF4444) : const Color(0xFFE2E8F0),
-                  width: isLowTime ? 1.5 : 1,
+                  color: isLowTime ? AppColors.error : AppColors.hairline,
+                  width: isLowTime ? 1.4 : AppElevation.hairlineWidth,
                 ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    Icons.timer_rounded,
-                    size: 16,
-                    color: isLowTime ? const Color(0xFFDC2626) : const Color(0xFF475569),
+                    Icons.timer_outlined,
+                    size: 15,
+                    color: isLowTime ? AppColors.error : AppColors.inkSecondary,
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 5),
                   Text(
                     formatWordMatchSeconds(_remainingSeconds),
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w900,
-                      color: isLowTime ? const Color(0xFFDC2626) : const Color(0xFF0F172A),
+                    style: AppTypography.tabularNumeric.copyWith(
+                      fontSize: 13.5,
+                      color: isLowTime ? AppColors.error : AppColors.ink,
                     ),
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpacing.xs),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: const Color(0xFFEEF2FF),
-              borderRadius: BorderRadius.circular(12),
+              color: AppColors.accentSoft,
+              borderRadius: AppRadius.fullPill,
+              border: Border.all(
+                color: AppColors.accentBorder,
+                width: AppElevation.hairlineWidth,
+              ),
             ),
             child: Text(
               '$_score đ',
-              style: const TextStyle(
+              style: AppTypography.tabularNumeric.copyWith(
                 fontSize: 13,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF4F46E5),
+                color: AppColors.accent,
               ),
             ),
           ),
@@ -541,10 +561,11 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
           tooltip: _isMuted ? 'Bật phát âm' : 'Tắt phát âm',
           icon: Icon(
             _isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-            color: _isMuted ? const Color(0xFF94A3B8) : const Color(0xFF4F46E5),
+            size: 22,
+            color: _isMuted ? AppColors.mutedLight : AppColors.accent,
           ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: AppSpacing.xxs),
       ],
     );
   }
@@ -555,17 +576,17 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
     final bool isBlazing = _currentCombo >= 3;
 
     return Container(
-      color: Colors.white,
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      color: AppColors.paper,
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 2, AppSpacing.md, AppSpacing.sm),
       child: Column(
         children: [
           Row(
             children: [
               WordMatchMascot(
                 mood: _currentMascotMood,
-                size: 46,
+                size: 40,
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -575,21 +596,61 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
                       children: [
                         Text(
                           '$_correctMatches / $total cặp',
-                          style: TextStyle(
+                          style: AppTypography.tabularNumeric.copyWith(
                             fontSize: 12.5,
-                            fontWeight: FontWeight.w800,
-                            color: isBlazing
-                                ? const Color(0xFFEA580C)
-                                : const Color(0xFF059669),
+                            color: isBlazing ? AppColors.warning : AppColors.accent,
                           ),
                         ),
-                        Text(
-                          'Màn ${_currentRoundIndex + 1}/${_rounds.length}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF64748B),
-                          ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (_currentCombo >= 2) ...[
+                              AnimatedScale(
+                                scale: 1.0,
+                                duration: AppMotion.fast,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.warningSoft,
+                                    borderRadius: AppRadius.fullPill,
+                                    border: Border.all(
+                                      color: AppColors.warningBorder,
+                                      width: AppElevation.hairlineWidth,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.local_fire_department_rounded,
+                                        size: 13,
+                                        color: AppColors.warning,
+                                      ),
+                                      const SizedBox(width: 2),
+                                      Text(
+                                        'Combo x$_currentCombo',
+                                        style: AppTypography.tabularNumeric.copyWith(
+                                          fontSize: 11,
+                                          color: AppColors.warning,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                            ],
+                            Text(
+                              'Màn ${_currentRoundIndex + 1}/${_rounds.length}',
+                              style: AppTypography.metaLabel.copyWith(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -600,63 +661,6 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
                       isTestBinding: _isTestBinding,
                     ),
                   ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Chạm cặp từ tiếng Anh và nghĩa tiếng Việt tương ứng',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF64748B),
-                    fontWeight: FontWeight.w500,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 8),
-              AnimatedOpacity(
-                opacity: _currentCombo >= 2 ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 200),
-                child: AnimatedScale(
-                  scale: _currentCombo >= 2 ? 1.0 : 0.8,
-                  duration: const Duration(milliseconds: 200),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFFF59E0B), Color(0xFFEA580C)],
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x33EA580C),
-                          blurRadius: 6,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.local_fire_department_rounded,
-                            size: 14, color: Colors.white),
-                        const SizedBox(width: 3),
-                        Text(
-                          'Combo x$_currentCombo',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 ),
               ),
             ],
@@ -673,8 +677,8 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
           LayoutBuilder(
             builder: (context, constraints) {
               final int count = _leftItems.length;
-              const double spacing = 12.0;
-              const double verticalPadding = 28.0;
+              const double spacing = AppSpacing.sm;
+              const double verticalPadding = AppSpacing.lg;
               final double usableHeight =
                   (constraints.maxHeight - verticalPadding).clamp(240.0, 720.0);
               final double cardHeight =
@@ -685,17 +689,20 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
 
               return Center(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm,
+                  ),
                   child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 300),
-                    switchInCurve: Curves.easeOutCubic,
-                    switchOutCurve: Curves.easeInCubic,
+                    duration: AppMotion.normal,
+                    switchInCurve: AppMotion.enter,
+                    switchOutCurve: AppMotion.exit,
                     transitionBuilder: (child, animation) {
                       return FadeTransition(
                         opacity: animation,
                         child: SlideTransition(
                           position: Tween<Offset>(
-                            begin: const Offset(0.08, 0),
+                            begin: const Offset(0.06, 0),
                             end: Offset.zero,
                           ).animate(animation),
                           child: child,
@@ -714,7 +721,8 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
                               children: List.generate(count, (i) {
                                 return Padding(
                                   padding: EdgeInsets.only(
-                                      bottom: i == count - 1 ? 0 : spacing),
+                                    bottom: i == count - 1 ? 0 : spacing,
+                                  ),
                                   child: SizedBox(
                                     height: cardHeight,
                                     child: WordMatchCard(
@@ -731,14 +739,15 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
                               }),
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: AppSpacing.sm),
                           // CỘT PHẢI: NGHĨA TIẾNG VIỆT
                           Expanded(
                             child: Column(
                               children: List.generate(count, (i) {
                                 return Padding(
                                   padding: EdgeInsets.only(
-                                      bottom: i == count - 1 ? 0 : spacing),
+                                    bottom: i == count - 1 ? 0 : spacing,
+                                  ),
                                   child: SizedBox(
                                     height: cardHeight,
                                     child: WordMatchCard(
@@ -802,9 +811,9 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
         const _EarnedBadge(
           title: '🛡️ Không Tì Vết',
           subtitle: 'Đúng 100% không sai cặp nào',
-          bgColor: Color(0xFFECFDF5),
-          borderColor: Color(0xFF6EE7B7),
-          textColor: Color(0xFF065F46),
+          bgColor: AppColors.successSoft,
+          borderColor: AppColors.successBorder,
+          textColor: AppColors.success,
         ),
       );
     }
@@ -814,9 +823,9 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
         const _EarnedBadge(
           title: '⚡ Tia Chớp',
           subtitle: 'Còn trên 50% tổng thời gian',
-          bgColor: Color(0xFFEFF6FF),
-          borderColor: Color(0xFF93C5FD),
-          textColor: Color(0xFF1E40AF),
+          bgColor: AppColors.accentSoft,
+          borderColor: AppColors.accentBorder,
+          textColor: AppColors.accentHover,
         ),
       );
     }
@@ -826,9 +835,9 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
         const _EarnedBadge(
           title: '🔥 Bàn Tay Vàng',
           subtitle: 'Đạt chuỗi Combo từ x5 trở lên',
-          bgColor: Color(0xFFFFF7ED),
-          borderColor: Color(0xFFFDBA74),
-          textColor: Color(0xFF9A3412),
+          bgColor: AppColors.warningSoft,
+          borderColor: AppColors.warningBorder,
+          textColor: AppColors.warning,
         ),
       );
     }
@@ -844,17 +853,23 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
     final List<_EarnedBadge> badges = _computeEarnedBadges(totalPairs);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.paper,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
+        backgroundColor: AppColors.paper,
+        surfaceTintColor: Colors.transparent,
+        elevation: AppElevation.none,
+        scrolledUnderElevation: AppElevation.none,
         leading: IconButton(
-          icon: const Icon(Icons.close_rounded, color: Color(0xFF475569)),
+          icon: const Icon(Icons.close_rounded, color: AppColors.inkSecondary),
           onPressed: () => Navigator.pop(context, false),
         ),
-        title: const Text(
+        title: Text(
           'Kết Quả Luyện Nối Từ',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+          style: AppTypography.cardHeadline.copyWith(fontSize: 18),
+        ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: AppColors.hairline),
         ),
       ),
       body: Stack(
@@ -863,54 +878,121 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
             children: [
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
+                  padding: AppSpacing.pageAll,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // HEADER KẾT QUẢ KÈM LINH VẬT CHIẾN THẮNG
+                      // HEADER KẾT QUẢ KÈM LINH VẬT
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: _didWin
-                                ? const [Color(0xFF059669), Color(0xFF10B981)]
-                                : const [Color(0xFFEA580C), Color(0xFFDC2626)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
+                          color: _didWin ? AppColors.successSoft : AppColors.errorSoft,
+                          borderRadius: AppRadius.featureCard,
+                          border: Border.all(
+                            color: _didWin ? AppColors.successBorder : AppColors.errorBorder,
+                            width: 1.4,
                           ),
-                          borderRadius: BorderRadius.circular(22),
-                          boxShadow: [
-                            BoxShadow(
-                              color: (_didWin
-                                      ? const Color(0xFF059669)
-                                      : const Color(0xFFDC2626))
-                                  .withValues(alpha: 0.25),
-                              blurRadius: 14,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
                         ),
                         child: Column(
                           children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.18),
-                                shape: BoxShape.circle,
-                              ),
-                              child: WordMatchMascot(
-                                mood: _didWin ? MascotMood.victory : MascotMood.wrong,
-                                size: 68,
-                              ),
-                            ),
-                            const SizedBox(height: 10),
+                            _didWin
+                                ? SizedBox(
+                                    width: 164,
+                                    height: 116,
+                                    child: Stack(
+                                      alignment: Alignment.center,
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        Container(
+                                          width: 96,
+                                          height: 96,
+                                          decoration: BoxDecoration(
+                                            color: AppColors.surface,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: AppColors.successBorder,
+                                              width: AppElevation.hairlineWidth,
+                                            ),
+                                            boxShadow: AppElevation.subtleAmbient,
+                                          ),
+                                        ),
+                                        const Positioned(
+                                          left: 12,
+                                          top: 14,
+                                          child: Icon(
+                                            Icons.auto_awesome_rounded,
+                                            size: 16,
+                                            color: AppColors.mascotTerracotta,
+                                          ),
+                                        ),
+                                        const Positioned(
+                                          right: 10,
+                                          top: 18,
+                                          child: Icon(
+                                            Icons.auto_awesome_rounded,
+                                            size: 13,
+                                            color: AppColors.mascotHighlighter,
+                                          ),
+                                        ),
+                                        const Positioned(
+                                          left: 20,
+                                          bottom: 14,
+                                          child: Icon(
+                                            Icons.star_rounded,
+                                            size: 12,
+                                            color: AppColors.mascotHighlighter,
+                                          ),
+                                        ),
+                                        const Positioned(
+                                          right: 16,
+                                          bottom: 12,
+                                          child: Icon(
+                                            Icons.star_rounded,
+                                            size: 14,
+                                            color: AppColors.mascotTerracotta,
+                                          ),
+                                        ),
+                                        const MascotWidget(
+                                          key: ValueKey('word_match_result_scoop_celebrate'),
+                                          pose: ScoopPose.celebrate,
+                                          mode: MascotMotionMode.float,
+                                          size: 108,
+                                          floatAmplitude: 5.0,
+                                          animateEntrance: true,
+                                          semanticLabel: 'Scoop nhảy ăn mừng chiến thắng',
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                : Container(
+                                    width: 104,
+                                    height: 104,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.surface,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: AppColors.errorBorder,
+                                        width: AppElevation.hairlineWidth,
+                                      ),
+                                    ),
+                                    child: const MascotWidget(
+                                      key: ValueKey('word_match_result_scoop_idle'),
+                                      pose: ScoopPose.idle,
+                                      mode: MascotMotionMode.float,
+                                      size: 92,
+                                      floatAmplitude: 4.0,
+                                      animateEntrance: true,
+                                      semanticLabel: 'Scoop khích lệ tiếp tục luyện tập',
+                                    ),
+                                  ),
+                            const SizedBox(height: AppSpacing.sm),
                             Text(
                               _didWin ? 'Xuất sắc! Hoàn thành' : 'Hết giờ!',
-                              style: const TextStyle(
+                              style: AppTypography.readerHeadline.copyWith(
                                 fontSize: 22,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
+                                color: _didWin ? AppColors.success : AppColors.error,
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -919,85 +1001,92 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
                                   ? 'Bạn đã ghép chính xác toàn bộ $totalPairs cặp từ vựng.'
                                   : 'Bạn đã nối được $_correctMatches/$totalPairs cặp trước khi hết giờ.',
                               textAlign: TextAlign.center,
-                              style: TextStyle(
+                              style: AppTypography.bodyUi.copyWith(
                                 fontSize: 13.5,
-                                color: Colors.white.withValues(alpha: 0.92),
-                                fontWeight: FontWeight.w500,
+                                color: AppColors.inkSecondary,
                               ),
                             ),
+                            if (widget.customTitle != null && widget.customTitle!.trim().isNotEmpty) ...[
+                              const SizedBox(height: AppSpacing.xs),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: AppColors.surface.withValues(alpha: 0.9),
+                                  borderRadius: AppRadius.fullPill,
+                                  border: Border.all(color: AppColors.hairline),
+                                ),
+                                child: Text(
+                                  widget.customTitle!.trim(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.metaLabel.copyWith(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.inkSecondary,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpacing.md),
 
-                      // ĐIỂM SỐ TỔNG ĐẾM TĂNG DẦN + THỐNG KÊ
+                      // ĐIỂM SỐ TỔNG ĐẾM TĂNG DẦN
                       TweenAnimationBuilder<double>(
                         tween: Tween<double>(
                           begin: _isTestBinding ? _score.toDouble() : 0.0,
                           end: _score.toDouble(),
                         ),
                         duration: const Duration(milliseconds: 800),
-                        curve: Curves.easeOutCubic,
+                        curve: AppMotion.enter,
                         builder: (context, val, _) {
                           return Container(
                             width: double.infinity,
-                            margin: const EdgeInsets.only(bottom: 12),
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: const Color(0xFFE0E7FF)),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x06000000),
-                                  blurRadius: 10,
-                                  offset: Offset(0, 3),
-                                ),
-                              ],
+                            margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                              vertical: 14,
+                            ),
+                            decoration: AppElevation.editorialCard(
+                              borderColor: AppColors.accentBorder,
+                              withSubtleLift: true,
                             ),
                             child: Row(
                               children: [
                                 Container(
                                   padding: const EdgeInsets.all(10),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFEEF2FF),
-                                    borderRadius: BorderRadius.circular(12),
+                                    color: AppColors.accentSoft,
+                                    borderRadius: AppRadius.panel,
                                   ),
                                   child: const Icon(
                                     Icons.stars_rounded,
-                                    color: Color(0xFF4F46E5),
-                                    size: 24,
+                                    color: AppColors.accent,
+                                    size: 22,
                                   ),
                                 ),
-                                const SizedBox(width: 12),
-                                const Expanded(
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         'Tổng điểm đạt được',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w700,
-                                          color: Color(0xFF475569),
-                                        ),
+                                        style: AppTypography.labelStrong.copyWith(fontSize: 13.5),
                                       ),
                                       Text(
                                         'Tính theo độ dài chuỗi Combo liên tiếp',
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          color: Color(0xFF94A3B8),
-                                        ),
+                                        style: AppTypography.metaLabel.copyWith(fontSize: 11.5),
                                       ),
                                     ],
                                   ),
                                 ),
                                 Text(
                                   '${val.round()} điểm',
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w900,
-                                    color: Color(0xFF4F46E5),
+                                  style: AppTypography.tabularNumeric.copyWith(
+                                    fontSize: 19,
+                                    color: AppColors.accent,
                                   ),
                                 ),
                               ],
@@ -1011,23 +1100,23 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
                           Expanded(
                             child: _StatCard(
                               icon: Icons.check_circle_rounded,
-                              color: const Color(0xFF059669),
+                              color: AppColors.success,
                               label: 'Cặp đã nối',
                               value: '$_correctMatches / $totalPairs',
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: _StatCard(
-                              icon: Icons.timer_rounded,
-                              color: const Color(0xFF4F46E5),
+                              icon: Icons.timer_outlined,
+                              color: AppColors.accent,
                               label: 'Thời gian đã dùng',
                               value: '${formatWordMatchSeconds(elapsed)} ($elapsed giây)',
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.sm),
                       Row(
                         children: [
                           Expanded(
@@ -1037,16 +1126,16 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
                                 end: accuracy.toDouble(),
                               ),
                               duration: const Duration(milliseconds: 750),
-                              curve: Curves.easeOutCubic,
+                              curve: AppMotion.enter,
                               builder: (context, val, _) => _StatCard(
                                 icon: Icons.track_changes_rounded,
-                                color: const Color(0xFF0284C7),
+                                color: AppColors.categoryScience,
                                 label: 'Độ chính xác',
                                 value: '${val.round()}%',
                               ),
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: TweenAnimationBuilder<double>(
                               tween: Tween<double>(
@@ -1054,10 +1143,10 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
                                 end: _bestCombo.toDouble(),
                               ),
                               duration: const Duration(milliseconds: 750),
-                              curve: Curves.easeOutCubic,
+                              curve: AppMotion.enter,
                               builder: (context, val, _) => _StatCard(
                                 icon: Icons.local_fire_department_rounded,
-                                color: const Color(0xFFEA580C),
+                                color: AppColors.warning,
                                 label: 'Combo cao nhất',
                                 value: 'x${val.round()}',
                               ),
@@ -1068,27 +1157,25 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
 
                       // HUY HIỆU THÀNH TÍCH ĐỘNG
                       if (badges.isNotEmpty) ...[
-                        const SizedBox(height: 20),
-                        const Text(
+                        const SizedBox(height: AppSpacing.lg),
+                        Text(
                           'Huy hiệu thành tích',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF0F172A),
-                          ),
+                          style: AppTypography.sectionTitle.copyWith(fontSize: 16),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppSpacing.xs),
                         Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xs,
                           children: badges.map((b) {
                             return Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 10),
-                              decoration: BoxDecoration(
+                                horizontal: AppSpacing.sm,
+                                vertical: 10,
+                              ),
+                              decoration: AppElevation.tonalPanel(
                                 color: b.bgColor,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: b.borderColor, width: 1.4),
+                                borderColor: b.borderColor,
+                                borderRadius: AppRadius.panel,
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1096,18 +1183,16 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
                                 children: [
                                   Text(
                                     b.title,
-                                    style: TextStyle(
+                                    style: AppTypography.labelStrong.copyWith(
                                       fontSize: 13.5,
-                                      fontWeight: FontWeight.w800,
                                       color: b.textColor,
                                     ),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     b.subtitle,
-                                    style: TextStyle(
+                                    style: AppTypography.metaLabel.copyWith(
                                       fontSize: 11.5,
-                                      fontWeight: FontWeight.w600,
                                       color: b.textColor.withValues(alpha: 0.85),
                                     ),
                                   ),
@@ -1117,41 +1202,40 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
                           }).toList(),
                         ),
                       ],
-                      const SizedBox(height: 20),
+                      const SizedBox(height: AppSpacing.lg),
 
                       // TỪ CẦN ÔN LẠI
-                      const Text(
+                      Text(
                         'Từ cần ôn lại',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF0F172A),
-                        ),
+                        style: AppTypography.sectionTitle.copyWith(fontSize: 16),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpacing.xs),
                       if (_wrongWords.isEmpty)
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFECFDF5),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: const Color(0xFFA7F3D0)),
+                          padding: AppSpacing.cardPadding,
+                          decoration: AppElevation.tonalPanel(
+                            color: AppColors.successSoft,
+                            borderColor: AppColors.successBorder,
+                            borderRadius: AppRadius.card,
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.verified_rounded,
-                                  color: Color(0xFF059669), size: 22),
-                              const SizedBox(width: 10),
+                              const Icon(
+                                Icons.verified_rounded,
+                                color: AppColors.success,
+                                size: 22,
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
                               Expanded(
                                 child: Text(
                                   _didWin
                                       ? 'Tuyệt vời! Bạn không chọn sai bất kỳ cặp từ nào trong lượt chơi này.'
                                       : 'Bạn không chọn sai cặp nào trước khi hết thời gian.',
-                                  style: const TextStyle(
+                                  style: AppTypography.bodyUi.copyWith(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF065F46),
+                                    color: AppColors.success,
                                   ),
                                 ),
                               ),
@@ -1163,65 +1247,60 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
                           final bool hasPos = w.partOfSpeech.trim().isNotEmpty &&
                               w.partOfSpeech.trim().toLowerCase() != 'word';
                           return Container(
-                            margin: const EdgeInsets.only(bottom: 10),
+                            margin: const EdgeInsets.only(bottom: AppSpacing.xs),
                             padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: const Color(0xFFFECACA)),
+                            decoration: AppElevation.editorialCard(
+                              borderColor: AppColors.errorBorder,
+                              borderRadius: AppRadius.panel,
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
+                                Wrap(
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  spacing: AppSpacing.xs,
+                                  runSpacing: AppSpacing.xxs,
                                   children: [
                                     Text(
                                       w.word,
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w800,
-                                        color: Color(0xFF0F172A),
-                                      ),
+                                      style: AppTypography.cardHeadline.copyWith(fontSize: 16.5),
                                     ),
-                                    if (hasPos) ...[
-                                      const SizedBox(width: 8),
+                                    if (hasPos)
                                       Container(
                                         padding: const EdgeInsets.symmetric(
-                                            horizontal: 7, vertical: 2),
+                                          horizontal: 7,
+                                          vertical: 2,
+                                        ),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFFEEF2FF),
-                                          borderRadius: BorderRadius.circular(8),
+                                          color: AppColors.accentSoft,
+                                          borderRadius: AppRadius.control,
                                         ),
                                         child: Text(
                                           w.partOfSpeech.toLowerCase(),
-                                          style: const TextStyle(
+                                          style: AppTypography.metaLabel.copyWith(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w700,
-                                            color: Color(0xFF4F46E5),
+                                            color: AppColors.accent,
                                           ),
                                         ),
                                       ),
-                                    ],
-                                    if (w.phonetic.isNotEmpty) ...[
-                                      const SizedBox(width: 8),
+                                    if (w.phonetic.isNotEmpty)
                                       Text(
                                         w.phonetic,
-                                        style: TextStyle(
+                                        style: AppTypography.phonetic.copyWith(
                                           fontSize: 12.5,
-                                          color: Colors.grey.shade600,
-                                          fontFamily: 'Courier',
+                                          color: AppColors.muted,
                                         ),
                                       ),
-                                    ],
                                   ],
                                 ),
                                 const SizedBox(height: 5),
                                 Text(
                                   w.meaningVi,
-                                  style: const TextStyle(
-                                    fontSize: 14.5,
+                                  style: AppTypography.bodyUi.copyWith(
+                                    fontSize: 14,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF059669),
+                                    color: AppColors.success,
                                   ),
                                 ),
                               ],
@@ -1236,10 +1315,20 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
               // CÁC NÚT HÀNH ĐỘNG
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                ),
                 decoration: const BoxDecoration(
-                  color: Colors.white,
-                  border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+                  color: AppColors.surface,
+                  border: Border(
+                    top: BorderSide(
+                      color: AppColors.hairline,
+                      width: AppElevation.hairlineWidth,
+                    ),
+                  ),
                 ),
                 child: SafeArea(
                   top: false,
@@ -1248,7 +1337,7 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
                     children: [
                       SizedBox(
                         width: double.infinity,
-                        height: 48,
+                        height: 50,
                         child: ElevatedButton.icon(
                           onPressed: _startNewGame,
                           icon: const Icon(Icons.replay_rounded, size: 20),
@@ -1257,44 +1346,51 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
                             style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF059669),
+                            backgroundColor: AppColors.accent,
                             foregroundColor: Colors.white,
-                            elevation: 0,
+                            elevation: AppElevation.none,
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14)),
+                              borderRadius: AppRadius.card,
+                            ),
                           ),
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpacing.xs),
                       Row(
                         children: [
                           Expanded(
                             child: OutlinedButton(
                               onPressed: () => Navigator.pop(context, false),
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: const Color(0xFF4F46E5),
-                                side: const BorderSide(color: Color(0xFFC7D2FE)),
+                                foregroundColor: AppColors.accent,
+                                side: const BorderSide(color: AppColors.accentBorder),
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                                 shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12)),
+                                  borderRadius: AppRadius.panel,
+                                ),
                               ),
-                              child: const Text('Đổi cài đặt',
-                                  style: TextStyle(fontWeight: FontWeight.w700)),
+                              child: const Text(
+                                'Đổi cài đặt',
+                                style: TextStyle(fontWeight: FontWeight.w700),
+                              ),
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: OutlinedButton(
                               onPressed: () => Navigator.pop(context, true),
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: const Color(0xFF475569),
-                                side: const BorderSide(color: Color(0xFFCBD5E1)),
+                                foregroundColor: AppColors.inkSecondary,
+                                side: const BorderSide(color: AppColors.hairlineStrong),
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                                 shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12)),
+                                  borderRadius: AppRadius.panel,
+                                ),
                               ),
-                              child: const Text('Quay về',
-                                  style: TextStyle(fontWeight: FontWeight.w700)),
+                              child: const Text(
+                                'Quay về',
+                                style: TextStyle(fontWeight: FontWeight.w700),
+                              ),
                             ),
                           ),
                         ],
@@ -1320,11 +1416,11 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
                 minBlastForce: 8,
                 gravity: 0.25,
                 colors: const [
-                  Color(0xFF10B981),
-                  Color(0xFF4F46E5),
-                  Color(0xFFF59E0B),
-                  Color(0xFFEF4444),
-                  Color(0xFF06B6D4),
+                  AppColors.success,
+                  AppColors.accent,
+                  AppColors.warning,
+                  AppColors.error,
+                  AppColors.categoryScience,
                 ],
               ),
             ),
@@ -1348,11 +1444,11 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: AppColors.paper,
         appBar: (_isLoading || _loadError != null) ? null : _buildGameAppBar(),
         body: _isLoading
             ? const Center(
-                child: CircularProgressIndicator(color: Color(0xFF059669)),
+                child: CircularProgressIndicator(color: AppColors.accent),
               )
             : _loadError != null
                 ? Center(
@@ -1361,15 +1457,18 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.error_outline_rounded,
-                              size: 48, color: Color(0xFFEF4444)),
-                          const SizedBox(height: 12),
+                          const Icon(
+                            Icons.error_outline_rounded,
+                            size: 48,
+                            color: AppColors.error,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
                           Text(
                             _loadError!,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 15, color: Color(0xFF475569)),
+                            style: AppTypography.bodyUi,
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.md),
                           ElevatedButton(
                             onPressed: () => Navigator.pop(context, false),
                             child: const Text('Quay về'),
@@ -1381,7 +1480,7 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
                 : Column(
                     children: [
                       _buildStatusStrip(),
-                      const Divider(height: 1, color: Color(0xFFE2E8F0)),
+                      const Divider(height: 1, color: AppColors.hairline),
                       _buildGameBoard(),
                     ],
                   ),
@@ -1390,7 +1489,7 @@ class _WordMatchGameScreenState extends State<WordMatchGameScreen> {
   }
 }
 
-/// Thanh tiến trình bùng cháy khi đạt Combo x3 trở lên với hiệu ứng ánh sáng quét ngang.
+/// Thanh tiến trình tinh gọn chuyển sắc ấm khi đạt Combo x3 trở lên.
 class _BlazingProgressBar extends StatefulWidget {
   final double progress;
   final bool isBlazing;
@@ -1450,22 +1549,13 @@ class _BlazingProgressBarState extends State<_BlazingProgressBar>
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 11,
+      height: 7,
       decoration: BoxDecoration(
-        color: const Color(0xFFE2E8F0),
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: widget.isBlazing
-            ? const [
-                BoxShadow(
-                  color: Color(0x4DF97316),
-                  blurRadius: 8,
-                  offset: Offset(0, 1),
-                ),
-              ]
-            : null,
+        color: AppColors.hairline,
+        borderRadius: AppRadius.fullPill,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: AppRadius.fullPill,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final double targetWidth =
@@ -1473,23 +1563,12 @@ class _BlazingProgressBarState extends State<_BlazingProgressBar>
             return Align(
               alignment: Alignment.centerLeft,
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOut,
+                duration: AppMotion.fast,
+                curve: AppMotion.tactile,
                 width: targetWidth,
                 height: double.infinity,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: widget.isBlazing
-                        ? const [
-                            Color(0xFFF59E0B),
-                            Color(0xFFEA580C),
-                            Color(0xFFFACC15),
-                          ]
-                        : const [
-                            Color(0xFF10B981),
-                            Color(0xFF059669),
-                          ],
-                  ),
+                  color: widget.isBlazing ? AppColors.warning : AppColors.accent,
                 ),
                 child: widget.isBlazing
                     ? AnimatedBuilder(
@@ -1509,7 +1588,7 @@ class _BlazingProgressBarState extends State<_BlazingProgressBar>
                                     gradient: LinearGradient(
                                       colors: [
                                         Colors.white.withValues(alpha: 0.0),
-                                        Colors.white.withValues(alpha: 0.55),
+                                        Colors.white.withValues(alpha: 0.5),
                                         Colors.white.withValues(alpha: 0.0),
                                       ],
                                     ),
@@ -1569,8 +1648,8 @@ class _FloatingComboBannerState extends State<_FloatingComboBanner>
       vsync: this,
       duration: const Duration(milliseconds: 720),
     );
-    _dy = Tween<double>(begin: 18.0, end: -28.0)
-        .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+    _dy = Tween<double>(begin: 16.0, end: -24.0)
+        .animate(CurvedAnimation(parent: _controller, curve: AppMotion.enter));
     _opacity = TweenSequence<double>([
       TweenSequenceItem(tween: Tween<double>(begin: 0.0, end: 1.0), weight: 18),
       TweenSequenceItem(tween: ConstantTween<double>(1.0), weight: 42),
@@ -1605,35 +1684,22 @@ class _FloatingComboBannerState extends State<_FloatingComboBanner>
         );
       },
       child: Container(
-        margin: const EdgeInsets.only(top: 12),
+        margin: const EdgeInsets.only(top: 10),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
-          color: widget.event.isCombo
-              ? const Color(0xFFFFF7ED)
-              : const Color(0xFFECFDF5),
-          borderRadius: BorderRadius.circular(20),
+          color: widget.event.isCombo ? AppColors.warningSoft : AppColors.successSoft,
+          borderRadius: AppRadius.fullPill,
           border: Border.all(
-            color: widget.event.isCombo
-                ? const Color(0xFFF97316)
-                : const Color(0xFF10B981),
-            width: 1.5,
+            color: widget.event.isCombo ? AppColors.warning : AppColors.success,
+            width: 1.4,
           ),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x1F0F172A),
-              blurRadius: 8,
-              offset: Offset(0, 3),
-            ),
-          ],
+          boxShadow: AppElevation.subtleAmbient,
         ),
         child: Text(
           widget.event.text,
-          style: TextStyle(
+          style: AppTypography.tabularNumeric.copyWith(
             fontSize: 13.5,
-            fontWeight: FontWeight.w900,
-            color: widget.event.isCombo
-                ? const Color(0xFFEA580C)
-                : const Color(0xFF059669),
+            color: widget.event.isCombo ? AppColors.warning : AppColors.success,
           ),
         ),
       ),
@@ -1674,17 +1740,7 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
+      decoration: AppElevation.editorialCard(withSubtleLift: true),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1695,23 +1751,20 @@ class _StatCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF64748B),
-                  ),
+                  style: AppTypography.metaLabel.copyWith(fontSize: 12),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF0F172A),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.tabularNumeric.copyWith(
+              fontSize: 16.5,
+              color: AppColors.ink,
             ),
           ),
         ],

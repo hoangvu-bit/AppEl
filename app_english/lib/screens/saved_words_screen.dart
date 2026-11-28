@@ -3,18 +3,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/app_models.dart';
 import '../services/dictionary_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/flashcard_review_dialog.dart';
+import '../widgets/mascot_widget.dart';
+import 'home_news_screen.dart';
 import 'saved_words_list_screen.dart';
 import 'vocab_track_topics_screen.dart';
 import 'word_match_setup_screen.dart';
 
 export '../widgets/flashcard_review_dialog.dart';
 
-/// Màn hình Level 1 — Lộ trình Từ vựng (Course Track Overview):
+/// Màn hình Level 1 — Lộ trình Từ vựng Đọc Báo (News Vocabulary Overview):
 /// - Chỉ đọc `decks_index.json` + bộ đếm nhẹ trong SharedPreferences (lazy-loading cấp tệp)
-/// - 5 Lộ trình học lớn: NEW TOEIC, TỪ VỰNG CƠ BẢN, TIẾNG ANH NGÀNH NGHỀ,
-///   SỔ TAY ĐỌC BÁO CỦA TÔI và PHÒNG LUYỆN TẬP & TRÒ CHƠI
-/// - Thẻ 3D tactile dùng 100% ColorScheme của AppEl
+/// - 5 Mảng học tập hướng tới đọc báo tiếng Anh:
+///   News Core (Nền tảng Báo chí), Headline English (Tiếng Anh Tiêu đề),
+///   News Beats (Từ vựng Chuyên mục), Sổ tay Đọc báo & Phòng Luyện tập
+/// - Giao diện Modern Editorial đồng bộ hoàn toàn với Level 2, Level 3 & Home News
 class SavedWordsScreen extends StatefulWidget {
   const SavedWordsScreen({super.key});
 
@@ -23,6 +27,8 @@ class SavedWordsScreen extends StatefulWidget {
 }
 
 class _SavedWordsScreenState extends State<SavedWordsScreen> {
+  String _selectedSegment = 'all'; // 'all' | 'courses' | 'personal'
+
   @override
   void initState() {
     super.initState();
@@ -99,18 +105,22 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
 
   void _openArcadePicker() {
     DictionaryService.instance.setLastOpenedTrack('arcade');
-    final colorScheme = Theme.of(context).colorScheme;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: colorScheme.surface,
+      backgroundColor: AppColors.paper,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetCtx) {
         return SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              AppSpacing.lg,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,47 +130,33 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: colorScheme.outlineVariant,
-                      borderRadius: BorderRadius.circular(999),
+                      color: AppColors.hairlineStrong,
+                      borderRadius: AppRadius.fullPill,
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.md),
                 Text(
                   'Phòng Luyện Tập & Trò Chơi',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: colorScheme.onSurface,
-                  ),
+                  style: AppTypography.cardHeadline.copyWith(fontSize: 18),
                 ),
-                const SizedBox(height: 12),
-                ListTile(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  tileColor: colorScheme.primaryContainer.withValues(alpha: 0.4),
-                  leading: Icon(Icons.extension_rounded, color: colorScheme.primary, size: 28),
-                  title: const Text(
-                    'Nối từ 3D (Word Match)',
-                    style: TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  subtitle: const Text('Ghép cặp từ phản xạ nhanh 5 thẻ mỗi màn'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
+                const SizedBox(height: AppSpacing.sm),
+                _ArcadeSheetTile(
+                  icon: Icons.extension_rounded,
+                  accent: AppColors.accent,
+                  title: 'Nối từ 3D (Word Match)',
+                  subtitle: 'Ghép cặp từ phản xạ nhanh 5 thẻ mỗi màn',
                   onTap: () {
                     Navigator.pop(sheetCtx);
                     _openWordMatchSetup();
                   },
                 ),
-                const SizedBox(height: 10),
-                ListTile(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  tileColor: const Color(0xFFECFDF5),
-                  leading: const Icon(Icons.style_rounded, color: Color(0xFF059669), size: 28),
-                  title: const Text(
-                    'Lật thẻ Flashcard ngữ cảnh',
-                    style: TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  subtitle: const Text('Ôn từ kèm câu ví dụ song ngữ lật 3D'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
+                const SizedBox(height: AppSpacing.xs),
+                _ArcadeSheetTile(
+                  icon: Icons.style_rounded,
+                  accent: AppColors.success,
+                  title: 'Lật thẻ Flashcard ngữ cảnh',
+                  subtitle: 'Ôn từ kèm câu ví dụ song ngữ lật 3D',
                   onTap: () {
                     Navigator.pop(sheetCtx);
                     _openGeneralFlashcards();
@@ -175,59 +171,62 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
   }
 
   Widget _buildQuickMatchBanner(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     return Material(
-      color: colorScheme.primaryContainer.withValues(alpha: 0.35),
-      borderRadius: BorderRadius.circular(16),
+      color: AppColors.surface,
+      borderRadius: AppRadius.card,
       child: InkWell(
         onTap: () {
           HapticFeedback.lightImpact();
           _openWordMatchSetup();
         },
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.card,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: colorScheme.primary.withValues(alpha: 0.25)),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          decoration: AppElevation.editorialCard(
+            color: AppColors.accentSoft.withValues(alpha: 0.65),
+            borderColor: AppColors.accentBorder,
+            borderRadius: AppRadius.card,
           ),
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(7),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: colorScheme.surface,
-                  borderRadius: BorderRadius.circular(10),
+                  color: AppColors.surface,
+                  borderRadius: AppRadius.control,
+                  border: Border.all(
+                    color: AppColors.accentBorder,
+                    width: AppElevation.hairlineWidth,
+                  ),
                 ),
-                child: Icon(
+                child: const Icon(
                   Icons.extension_rounded,
-                  color: colorScheme.primary,
+                  color: AppColors.accent,
                   size: 18,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   'Luyện Nối Từ (Word Match)',
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
-                    color: colorScheme.onSurface,
-                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.labelStrong.copyWith(fontSize: 14),
                 ),
               ),
+              const SizedBox(width: AppSpacing.xs),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: colorScheme.primary,
-                  borderRadius: BorderRadius.circular(999),
+                decoration: const BoxDecoration(
+                  color: AppColors.accent,
+                  borderRadius: AppRadius.fullPill,
                 ),
-                child: Text(
+                child: const Text(
                   'Chơi ngay',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
-                    color: colorScheme.onPrimary,
+                    color: Colors.white,
                   ),
                 ),
               ),
@@ -238,13 +237,133 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
     );
   }
 
+  Widget _buildSegmentedFilter() {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: AppElevation.tonalPanel(
+        color: AppColors.paperAlt,
+        borderColor: AppColors.hairline,
+        borderRadius: AppRadius.fullPill,
+      ),
+      child: Row(
+        children: [
+          _SegmentTab(
+            label: 'Tất cả',
+            selected: _selectedSegment == 'all',
+            onTap: () {
+              HapticFeedback.selectionClick();
+              setState(() => _selectedSegment = 'all');
+            },
+          ),
+          _SegmentTab(
+            label: 'Lộ trình học',
+            selected: _selectedSegment == 'courses',
+            onTap: () {
+              HapticFeedback.selectionClick();
+              setState(() => _selectedSegment = 'courses');
+            },
+          ),
+          _SegmentTab(
+            label: 'Cá nhân & Game',
+            selected: _selectedSegment == 'personal',
+            onTap: () {
+              HapticFeedback.selectionClick();
+              setState(() => _selectedSegment = 'personal');
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyPersonalNotice() {
+    return Container(
+      key: const ValueKey('saved_words_empty_notice'),
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: AppSpacing.cardPadding,
+      decoration: AppElevation.editorialCard(
+        color: AppColors.surfaceSubtle,
+        borderColor: AppColors.hairline,
+        borderRadius: AppRadius.card,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const MascotWidget(
+            key: ValueKey('saved_words_empty_scoop'),
+            pose: ScoopPose.search,
+            mode: MascotMotionMode.float,
+            size: 74,
+            floatAmplitude: 4.0,
+            animateEntrance: true,
+            semanticLabel: 'Scoop tìm từ vựng trong sổ tay đọc báo',
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Sổ tay từ báo còn trống',
+                  style: AppTypography.labelStrong.copyWith(fontSize: 14),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  'Chạm vào từ xanh khi đọc báo để lưu về ôn tập nhé!',
+                  style: AppTypography.metaLabel.copyWith(fontSize: 12.5, height: 1.45),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: () =>
+                          HomeNewsTabCoordinator.instance.openNewsCategory('All'),
+                      icon: const Icon(Icons.explore_outlined, size: 14),
+                      label: const Text(
+                        'Khám phá tin tức',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                      ),
+                      style: AppControlStyles.primaryButton(
+                        borderRadius: AppRadius.fullPill,
+                        minHeight: 34,
+                      ).copyWith(
+                        padding: const WidgetStatePropertyAll(
+                          EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => _openCourseTrack('news_core'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.accent,
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: const Text(
+                        'Hoặc học News Core →',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final service = DictionaryService.instance;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: AppColors.paper,
       body: SafeArea(
         child: AnimatedBuilder(
           animation: service,
@@ -254,61 +373,63 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
                 .where((w) => service.isWordMastered(w.word))
                 .length;
 
-            final toeicDecks = service.getDecksByCategory('toeic');
-            final toeicTotal = service.getTrackTotalWords('toeic');
-            final toeicMastered = service.getTrackMasteredCount('toeic');
+            final coreDecks = service.getDecksByCategory('news_core');
+            final coreTotal = service.getTrackTotalWords('news_core');
+            final coreMastered = service.getTrackMasteredCount('news_core');
 
-            final basicDecks = service.getDecksByCategory('basic');
-            final basicTotal = service.getTrackTotalWords('basic');
-            final basicMastered = service.getTrackMasteredCount('basic');
+            final headlineDecks = service.getDecksByCategory('headline_english');
+            final headlineTotal = service.getTrackTotalWords('headline_english');
+            final headlineMastered = service.getTrackMasteredCount('headline_english');
 
-            final careerDecks = service.getDecksByCategory('career');
-            final careerTotal = service.getTrackTotalWords('career');
-            final careerMastered = service.getTrackMasteredCount('career');
+            final beatsDecks = service.getDecksByCategory('news_beats');
+            final beatsTotal = service.getTrackTotalWords('news_beats');
+            final beatsMastered = service.getTrackMasteredCount('news_beats');
 
             final int totalAllWords = math.max(
               service.totalTrackableVocabularyCount,
-              toeicTotal + basicTotal + careerTotal,
+              coreTotal + headlineTotal + beatsTotal,
             );
 
-            final String activeTrackId = service.lastOpenedTrackId;
+            final String activeTrackId = DictionaryService.normalizeTrackCategory(
+              service.lastOpenedTrackId,
+            );
 
-            final tracks = <_TrackItemData>[
+            final allTracks = <_TrackItemData>[
               _TrackItemData(
-                id: 'toeic',
-                title: 'NEW TOEIC',
-                goal: 'Ôn luyện TOEIC Reading & Listening chuẩn công sở',
-                scope: '${toeicDecks.length} chủ đề · $toeicTotal từ TOEIC',
-                mastered: toeicMastered,
-                total: toeicTotal,
-                progressLabel: '$toeicMastered/$toeicTotal từ đã thuộc',
-                icon: Icons.workspace_premium_rounded,
-                accentColor: colorScheme.primary,
-                onTap: () => _openCourseTrack('toeic'),
+                id: 'news_core',
+                title: 'News Core (Nền tảng Báo chí)',
+                goal: 'Động từ tường thuật, từ nối lập luận & biến động số liệu',
+                scope: '${coreDecks.length} bộ từ · $coreTotal từ cốt lõi đọc báo',
+                mastered: coreMastered,
+                total: coreTotal,
+                progressLabel: '$coreMastered/$coreTotal từ đã thuộc',
+                icon: Icons.article_outlined,
+                accentColor: AppColors.accent,
+                onTap: () => _openCourseTrack('news_core'),
               ),
               _TrackItemData(
-                id: 'basic',
-                title: 'TỪ VỰNG CƠ BẢN',
-                goal: 'Củng cố nền tảng giao tiếp & đọc hiểu hằng ngày',
-                scope: '${basicDecks.length} chủ đề · $basicTotal từ cơ bản',
-                mastered: basicMastered,
-                total: basicTotal,
-                progressLabel: '$basicMastered/$basicTotal từ đã thuộc',
-                icon: Icons.chat_bubble_outline_rounded,
-                accentColor: colorScheme.secondary,
-                onTap: () => _openCourseTrack('basic'),
+                id: 'headline_english',
+                title: 'Headline English (Tiếng Anh Tiêu đề)',
+                goal: 'Từ khóa ngắn gọn, sắc bén: spark, slash, vow, loom, probe...',
+                scope: '${headlineDecks.length} bộ từ · $headlineTotal từ tiêu đề báo chí',
+                mastered: headlineMastered,
+                total: headlineTotal,
+                progressLabel: '$headlineMastered/$headlineTotal từ đã thuộc',
+                icon: Icons.bolt_rounded,
+                accentColor: AppColors.warning,
+                onTap: () => _openCourseTrack('headline_english'),
               ),
               _TrackItemData(
-                id: 'career',
-                title: 'TIẾNG ANH NGÀNH NGHỀ',
-                goal: 'Từ vựng chuyên sâu theo lĩnh vực báo chí quốc tế',
-                scope: '${careerDecks.length} chủ đề · $careerTotal từ chuyên ngành',
-                mastered: careerMastered,
-                total: careerTotal,
-                progressLabel: '$careerMastered/$careerTotal từ đã thuộc',
+                id: 'news_beats',
+                title: 'News Beats (Từ vựng Chuyên mục)',
+                goal: 'Technology, Business, World, Science & Lifestyle',
+                scope: '${beatsDecks.length} chủ đề · $beatsTotal từ chuyên mục báo chí',
+                mastered: beatsMastered,
+                total: beatsTotal,
+                progressLabel: '$beatsMastered/$beatsTotal từ đã thuộc',
                 icon: Icons.public_rounded,
-                accentColor: const Color(0xFF059669),
-                onTap: () => _openCourseTrack('career'),
+                accentColor: AppColors.success,
+                onTap: () => _openCourseTrack('news_beats'),
               ),
               _TrackItemData(
                 id: 'saved',
@@ -319,7 +440,7 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
                 total: savedWords.length,
                 progressLabel: '$savedMastered/${savedWords.length} từ đã thuộc',
                 icon: Icons.bookmarks_rounded,
-                accentColor: colorScheme.primary,
+                accentColor: AppColors.categoryScience,
                 onTap: _openSavedWordsList,
               ),
               _TrackItemData(
@@ -331,15 +452,32 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
                 total: totalAllWords,
                 progressLabel: 'Mở phòng luyện tập · Nối từ & Flashcard',
                 icon: Icons.sports_esports_rounded,
-                accentColor: colorScheme.secondary,
+                accentColor: AppColors.accent,
                 onTap: _openArcadePicker,
               ),
             ];
 
+            final tracks = allTracks.where((track) {
+              if (_selectedSegment == 'courses') {
+                return track.id == 'news_core' ||
+                    track.id == 'headline_english' ||
+                    track.id == 'news_beats';
+              }
+              if (_selectedSegment == 'personal') {
+                return track.id == 'saved' || track.id == 'arcade';
+              }
+              return true;
+            }).toList();
+
             return CustomScrollView(
               slivers: [
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.sm,
+                  ),
                   sliver: SliverToBoxAdapter(
                     child: Column(
                       children: [
@@ -349,23 +487,29 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
                             Container(
                               padding: const EdgeInsets.all(7),
                               decoration: BoxDecoration(
-                                color: colorScheme.primary.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(10),
+                                color: AppColors.accentSoft,
+                                borderRadius: AppRadius.panel,
+                                border: Border.all(
+                                  color: AppColors.accentBorder,
+                                  width: AppElevation.hairlineWidth,
+                                ),
                               ),
-                              child: Icon(
-                                Icons.map_rounded,
-                                color: colorScheme.primary,
+                              child: const Icon(
+                                Icons.map_outlined,
+                                color: AppColors.accent,
                                 size: 20,
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'LỘ TRÌNH TỪ VỰNG',
-                              style: TextStyle(
-                                fontSize: 19,
-                                fontWeight: FontWeight.w900,
-                                color: colorScheme.onSurface,
-                                letterSpacing: 0.3,
+                            const SizedBox(width: AppSpacing.xs),
+                            Flexible(
+                              child: Text(
+                                'LỘ TRÌNH TỪ VỰNG',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.cardHeadline.copyWith(
+                                  fontSize: 19,
+                                  letterSpacing: 0.2,
+                                ),
                               ),
                             ),
                           ],
@@ -374,27 +518,42 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
                         Text(
                           'Chọn mảng từ vựng bạn muốn chinh phục',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w500,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
+                          style: AppTypography.metaLabel.copyWith(fontSize: 13.5),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: AppSpacing.md),
                         _buildQuickMatchBanner(context),
+                        const SizedBox(height: AppSpacing.sm),
+                        _buildSegmentedFilter(),
                       ],
                     ),
                   ),
                 ),
+                if (_selectedSegment == 'personal' && savedWords.isEmpty)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.xxs,
+                      AppSpacing.md,
+                      0,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: _buildEmptyPersonalNotice(),
+                    ),
+                  ),
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.xxs,
+                    AppSpacing.md,
+                    AppSpacing.lg,
+                  ),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
                         final track = tracks[index];
                         final bool isFeatured = track.id == activeTrackId;
                         return Padding(
-                          padding: const EdgeInsets.only(bottom: 14),
+                          padding: const EdgeInsets.only(bottom: AppSpacing.md),
                           child: _MajorTrackCard(
                             key: ValueKey('track_card_${track.id}'),
                             data: track,
@@ -409,6 +568,111 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
               ],
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+class _SegmentTab extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _SegmentTab({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          curve: AppMotion.tactile,
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.surface : Colors.transparent,
+            borderRadius: AppRadius.fullPill,
+            boxShadow: selected ? AppElevation.subtleAmbient : null,
+          ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.labelStrong.copyWith(
+              fontSize: 12.5,
+              color: selected ? AppColors.accent : AppColors.muted,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ArcadeSheetTile extends StatelessWidget {
+  final IconData icon;
+  final Color accent;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _ArcadeSheetTile({
+    required this.icon,
+    required this.accent,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: AppRadius.card,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadius.card,
+        child: Container(
+          padding: AppSpacing.cardPaddingCompact,
+          decoration: AppElevation.editorialCard(borderRadius: AppRadius.card),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.12),
+                  borderRadius: AppRadius.panel,
+                ),
+                child: Icon(icon, color: accent, size: 22),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppTypography.labelStrong.copyWith(fontSize: 14.5),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: AppTypography.metaLabel.copyWith(fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
+            ],
+          ),
         ),
       ),
     );
@@ -460,190 +724,179 @@ class _MajorTrackCardState extends State<_MajorTrackCard> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final data = widget.data;
     final bool isFeatured = widget.isFeatured;
     final double ratio =
         data.total <= 0 ? 0.0 : (data.mastered / data.total).clamp(0.0, 1.0);
 
-    final Color bgColor = isFeatured
-        ? colorScheme.primaryContainer.withValues(alpha: 0.55)
-        : colorScheme.surface;
-    final Color borderColor =
-        isFeatured ? colorScheme.primary : colorScheme.outlineVariant;
-    final Color lipColor =
-        isFeatured ? colorScheme.primary : colorScheme.outlineVariant;
-
-    final double lipHeight = _isPressed ? 1.0 : 4.0;
-    final double translateY = _isPressed ? 3.0 : 0.0;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (isFeatured)
-          Padding(
-            padding: const EdgeInsets.only(left: 16, bottom: 2),
+          const Padding(
+            padding: EdgeInsets.only(left: 16, bottom: 2),
             child: _SpeechBubbleBadge(
               label: 'BẮT ĐẦU!',
-              color: colorScheme.primary,
-              textColor: colorScheme.onPrimary,
+              color: AppColors.accent,
+              textColor: Colors.white,
             ),
           ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (_) => setState(() => _isPressed = true),
-            onTapUp: (_) => setState(() => _isPressed = false),
-            onTapCancel: () => setState(() => _isPressed = false),
-            onTap: () {
-              HapticFeedback.lightImpact();
-              data.onTap();
-            },
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 90),
-              curve: Curves.easeOut,
-              transform: Matrix4.translationValues(0, translateY, 0),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: bgColor,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: borderColor,
-                  width: isFeatured ? 1.8 : 1.2,
+        AnimatedScale(
+          scale: _isPressed ? 0.985 : 1.0,
+          duration: AppMotion.micro,
+          curve: AppMotion.tactile,
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: AppRadius.card,
+            child: InkWell(
+              onHighlightChanged: (pressed) {
+                if (mounted) setState(() => _isPressed = pressed);
+              },
+              onTap: () {
+                HapticFeedback.lightImpact();
+                data.onTap();
+              },
+              borderRadius: AppRadius.card,
+              child: Container(
+                padding: AppSpacing.cardPadding,
+                decoration: BoxDecoration(
+                  color: isFeatured
+                      ? AppColors.accentSoft.withValues(alpha: 0.55)
+                      : AppColors.surface,
+                  borderRadius: AppRadius.card,
+                  border: Border.all(
+                    color: isFeatured ? AppColors.accent : AppColors.hairline,
+                    width: isFeatured ? 1.5 : AppElevation.hairlineWidth,
+                  ),
+                  boxShadow: AppElevation.subtleAmbient,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: lipColor,
-                    offset: Offset(0, lipHeight),
-                    blurRadius: 0,
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: isFeatured
-                              ? colorScheme.surface
-                              : data.accentColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(
-                          data.icon,
-                          color: data.accentColor,
-                          size: 21,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          data.title,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                            color: colorScheme.onSurface,
-                            letterSpacing: 0.2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: isFeatured
+                                ? AppColors.surface
+                                : data.accentColor.withValues(alpha: 0.12),
+                            borderRadius: AppRadius.panel,
+                            border: Border.all(
+                              color: isFeatured
+                                  ? AppColors.accentBorder
+                                  : Colors.transparent,
+                              width: AppElevation.hairlineWidth,
+                            ),
+                          ),
+                          child: Icon(
+                            data.icon,
+                            color: data.accentColor,
+                            size: 21,
                           ),
                         ),
-                      ),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        color: isFeatured
-                            ? colorScheme.primary
-                            : colorScheme.onSurfaceVariant,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        Icons.track_changes_rounded,
-                        size: 16,
-                        color: data.accentColor,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          data.goal,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: colorScheme.onSurface,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.school_rounded,
-                        size: 16,
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          data.scope,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        data.progressLabel,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: data.accentColor,
-                        ),
-                      ),
-                      if (data.total > 0 && data.id != 'arcade')
-                        Text(
-                          '${(ratio * 100).round()}%',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                            color: colorScheme.onSurfaceVariant,
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            data.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.cardHeadline.copyWith(fontSize: 16.5),
                           ),
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
-                    child: LinearProgressIndicator(
-                      value: data.id == 'arcade' ? 1.0 : ratio,
-                      minHeight: 6,
-                      backgroundColor: isFeatured
-                          ? colorScheme.surface.withValues(alpha: 0.75)
-                          : colorScheme.outlineVariant.withValues(alpha: 0.5),
-                      valueColor: AlwaysStoppedAnimation<Color>(data.accentColor),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: isFeatured ? AppColors.accent : AppColors.muted,
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.track_changes_rounded,
+                          size: 16,
+                          color: data.accentColor,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Expanded(
+                          child: Text(
+                            data.goal,
+                            style: AppTypography.bodyUi.copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.ink,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.school_outlined,
+                          size: 16,
+                          color: AppColors.muted,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Expanded(
+                          child: Text(
+                            data.scope,
+                            style: AppTypography.metaLabel.copyWith(fontSize: 12.5),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            data.progressLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.metaLabel.copyWith(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: data.accentColor,
+                            ),
+                          ),
+                        ),
+                        if (data.total > 0 && data.id != 'arcade') ...[
+                          const SizedBox(width: AppSpacing.xs),
+                          Text(
+                            '${(ratio * 100).round()}%',
+                            style: AppTypography.tabularNumeric.copyWith(
+                              fontSize: 11.5,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    ClipRRect(
+                      borderRadius: AppRadius.fullPill,
+                      child: LinearProgressIndicator(
+                        value: data.id == 'arcade' ? 1.0 : ratio,
+                        minHeight: 6,
+                        backgroundColor: isFeatured
+                            ? AppColors.surface.withValues(alpha: 0.85)
+                            : AppColors.paperAlt,
+                        valueColor: AlwaysStoppedAnimation<Color>(data.accentColor),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -673,7 +926,7 @@ class _SpeechBubbleBadge extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: AppRadius.fullPill,
           ),
           child: Text(
             label,

@@ -32,4 +32,5 @@ flutter:
     - assets/data/toeic/
     - assets/data/decks/
     - assets/image/
+    - assets/image/mascot/
     - assets/image/topics/

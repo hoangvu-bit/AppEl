@@ -22,7 +22,7 @@ class DictionaryService extends ChangeNotifier {
   final Map<String, List<WordDefinition>> _deckWordsCache = {};
   final Map<String, int> _deckMasteredCounts = {};
   final Set<String> _masteredWords = {};
-  String _lastOpenedTrackId = 'toeic';
+  String _lastOpenedTrackId = 'news_core';
   bool _isInitialized = false;
   bool _deckIndexLoaded = false;
 
@@ -100,19 +100,36 @@ class DictionaryService extends ChangeNotifier {
     // 2. Nạp danh mục 18 bộ từ vựng có cấu trúc (decks_index.json)
     await _loadDeckIndexInternal();
 
-    // 3. Nạp từ vựng đã lưu & danh sách từ đã thuộc từ SharedPreferences
+    // 3. Nạp từ vựng đã lưu & danh sách từ đã thuộc từ SharedPreferences (kèm di trú tương thích ngược)
     try {
       final prefs = await SharedPreferences.getInstance();
-      final savedJsonList = prefs.getStringList(_prefSavedWordsKey) ?? [];
-      _savedWords.clear();
-      for (final s in savedJsonList) {
-        _savedWords.add(WordDefinition.fromJson(jsonDecode(s) as Map<String, dynamic>));
-      }
-
       final masteredList = prefs.getStringList(_prefMasteredWordsKey) ?? [];
       _masteredWords
         ..clear()
         ..addAll(masteredList.map((e) => e.trim().toLowerCase()).where((e) => e.isNotEmpty));
+
+      final savedJsonList = prefs.getStringList(_prefSavedWordsKey) ?? [];
+      _savedWords.clear();
+      bool needsSavedMigration = false;
+      for (final s in savedJsonList) {
+        final rawDef = WordDefinition.fromJson(jsonDecode(s) as Map<String, dynamic>);
+        final lower = rawDef.word.trim().toLowerCase();
+        if (rawDef.isMastered && lower.isNotEmpty) {
+          _masteredWords.add(lower);
+        }
+        final syncedMastered = rawDef.isMastered || (lower.isNotEmpty && _masteredWords.contains(lower));
+        if (syncedMastered != rawDef.isMastered) {
+          needsSavedMigration = true;
+        }
+        _savedWords.add(rawDef.copyWith(isSaved: true, isMastered: syncedMastered));
+      }
+
+      if (needsSavedMigration && _savedWords.isNotEmpty) {
+        await prefs.setStringList(
+          _prefSavedWordsKey,
+          _savedWords.map((w) => jsonEncode(w.toJson())).toList(),
+        );
+      }
 
       final countsRaw = prefs.getString(_prefDeckMasteredCountsKey);
       _deckMasteredCounts.clear();
@@ -129,7 +146,7 @@ class DictionaryService extends ChangeNotifier {
 
       final storedTrack = prefs.getString(_prefLastTrackIdKey);
       if (storedTrack != null && storedTrack.isNotEmpty) {
-        _lastOpenedTrackId = storedTrack;
+        _lastOpenedTrackId = normalizeTrackCategory(storedTrack);
       }
     } catch (_) {}
 
@@ -670,7 +687,9 @@ class DictionaryService extends ChangeNotifier {
     final isSaved = isWordSaved(match.word);
     return match.copyWith(
       isSaved: isSaved,
+      isMastered: isWordMastered(match.word),
       articleId: articleId,
+      sourceArticleId: articleId,
     );
   }
 
@@ -679,12 +698,18 @@ class DictionaryService extends ChangeNotifier {
     return _savedWords.any((w) => w.word.toLowerCase() == lower || w.lemma.toLowerCase() == lower);
   }
 
-  /// Lưu từ vựng kèm ngữ cảnh và ghi nhớ vào SharedPreferences
+  /// Lưu từ vựng kèm ngữ cảnh, thông tin bài báo & trạng thái ghi nhớ vào SharedPreferences
   Future<void> saveWord(WordDefinition def) async {
-    final lower = def.word.toLowerCase();
-    _savedWords.removeWhere((w) => w.word.toLowerCase() == lower);
+    final lower = def.word.trim().toLowerCase();
+    _savedWords.removeWhere((w) => w.word.trim().toLowerCase() == lower);
+    final bool resolvedMastered = def.isMastered || isWordMastered(def.word);
+    if (resolvedMastered && lower.isNotEmpty) {
+      _masteredWords.add(lower);
+      await _persistMasteredWords();
+    }
     final savedItem = def.copyWith(
       isSaved: true,
+      isMastered: resolvedMastered,
       savedAt: DateTime.now(),
     );
     _savedWords.insert(0, savedItem);
@@ -831,35 +856,56 @@ class DictionaryService extends ChangeNotifier {
     return sanitizeQuizWords(merged);
   }
 
-  /// Trả về danh sách bộ từ thuộc một lộ trình ('toeic', 'basic', 'career') từ mục lục.
-  List<VocabDeckMeta> getDecksByCategory(String category) {
-    return _deckIndex.where((d) => d.category == category).toList(growable: false);
+  /// Chuẩn hóa mã lộ trình cũ (toeic/basic/career) sang cấu trúc đọc báo mới.
+  static String normalizeTrackCategory(String category) {
+    switch (category.trim().toLowerCase()) {
+      case 'toeic':
+      case 'basic':
+      case 'news_core':
+        return 'news_core';
+      case 'headline':
+      case 'headline_english':
+        return 'headline_english';
+      case 'career':
+      case 'news_beats':
+        return 'news_beats';
+      default:
+        return category.trim().toLowerCase();
+    }
   }
 
-  /// Tổng số từ của cả một lộ trình (từ mục lục, không cần đọc từng tệp JSON).
+  /// Trả về danh sách bộ từ thuộc một lộ trình ('news_core', 'headline_english', 'news_beats')
+  /// hoặc theo từng chuyên mục tin tức cụ thể ('technology', 'business', 'world', 'science', 'lifestyle').
+  List<VocabDeckMeta> getDecksByCategory(String category) {
+    final normalized = normalizeTrackCategory(category);
+    if (normalized == 'news_beats') {
+      return _deckIndex.where((d) => d.isNewsBeat).toList(growable: false);
+    }
+    return _deckIndex
+        .where((d) => d.category.trim().toLowerCase() == normalized)
+        .toList(growable: false);
+  }
+
+  /// Tổng số từ của cả một lộ trình hoặc chuyên mục (từ mục lục, không ép đọc từng tệp JSON).
   int getTrackTotalWords(String category) {
     int total = 0;
-    for (final deck in _deckIndex) {
-      if (deck.category == category) {
-        final cached = _deckWordsCache[deck.id];
-        total += (cached != null && cached.isNotEmpty) ? cached.length : deck.wordCount;
-      }
+    for (final deck in getDecksByCategory(category)) {
+      final cached = _deckWordsCache[deck.id];
+      total += (cached != null && cached.isNotEmpty) ? cached.length : deck.wordCount;
     }
     return total;
   }
 
-  /// Số từ đã thuộc của cả một lộ trình (O(n_decks) nhẹ, không ép đọc tệp JSON).
+  /// Số từ đã thuộc của cả một lộ trình hoặc chuyên mục.
   int getTrackMasteredCount(String category) {
     int count = 0;
-    for (final deck in _deckIndex) {
-      if (deck.category == category) {
-        count += getDeckMasteredCount(deck.id);
-      }
+    for (final deck in getDecksByCategory(category)) {
+      count += getDeckMasteredCount(deck.id);
     }
     return count;
   }
 
-  /// Nạp lười toàn bộ từ thuộc một lộ trình cụ thể (dùng khi luyện Nối từ cả lộ trình).
+  /// Nạp lười toàn bộ từ thuộc một lộ trình hoặc chuyên mục cụ thể.
   Future<List<WordDefinition>> loadTrackWords(String category) async {
     await loadDeckIndex();
     final trackDecks = getDecksByCategory(category);
@@ -874,10 +920,11 @@ class DictionaryService extends ChangeNotifier {
   /// Ghi nhớ lộ trình học gần nhất của người dùng vào SharedPreferences.
   Future<void> setLastOpenedTrack(String trackId) async {
     if (trackId.isEmpty) return;
-    _lastOpenedTrackId = trackId;
+    final normalized = normalizeTrackCategory(trackId);
+    _lastOpenedTrackId = normalized;
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_prefLastTrackIdKey, trackId);
+      await prefs.setString(_prefLastTrackIdKey, normalized);
     } catch (_) {}
     notifyListeners();
   }
@@ -934,16 +981,36 @@ class DictionaryService extends ChangeNotifier {
     return key.isNotEmpty && _masteredWords.contains(key);
   }
 
+  Future<void> _syncSavedWordMasteredState(String key, bool mastered) async {
+    bool modified = false;
+    for (int i = 0; i < _savedWords.length; i++) {
+      final item = _savedWords[i];
+      if (item.word.trim().toLowerCase() == key || item.lemma.trim().toLowerCase() == key) {
+        if (item.isMastered != mastered) {
+          _savedWords[i] = item.copyWith(isMastered: mastered);
+          modified = true;
+        }
+      }
+    }
+    if (modified) {
+      await _persistSavedWords();
+    }
+  }
+
   /// Bật/tắt trạng thái "Đã thuộc" của một từ vựng và lưu xuống SharedPreferences.
   Future<void> toggleWordMastered(String word) async {
     final key = word.trim().toLowerCase();
     if (key.isEmpty) return;
+    final bool nowMastered;
     if (_masteredWords.contains(key)) {
       _masteredWords.remove(key);
+      nowMastered = false;
     } else {
       _masteredWords.add(key);
+      nowMastered = true;
     }
     _syncCachedDeckMasteredCounts();
+    await _syncSavedWordMasteredState(key, nowMastered);
     await _persistMasteredWords();
     notifyListeners();
   }
@@ -961,6 +1028,7 @@ class DictionaryService extends ChangeNotifier {
       _masteredWords.remove(key);
     }
     _syncCachedDeckMasteredCounts();
+    await _syncSavedWordMasteredState(key, mastered);
     await _persistMasteredWords();
     notifyListeners();
   }

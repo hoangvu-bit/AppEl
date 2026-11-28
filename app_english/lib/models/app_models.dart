@@ -349,7 +349,7 @@ class Article {
   }
 }
 
-/// Model Định nghĩa Từ vựng (Dùng cho tra từ & Sổ tay từ vựng)
+/// Model Định nghĩa Từ vựng (Dùng cho tra từ, Sổ tay từ vựng & Đọc báo theo chủ đề)
 class WordDefinition {
   final String word;
   final String lemma;
@@ -359,6 +359,9 @@ class WordDefinition {
   final String exampleEn;
   final String exampleVi;
   final String contextSentence;
+  final String? sourceArticleTitle;
+  final String? sourceArticleId;
+  final bool isMastered;
   final bool isSaved;
   final String? articleId;
   final DateTime? savedAt;
@@ -374,12 +377,16 @@ class WordDefinition {
     required this.exampleEn,
     required this.exampleVi,
     this.contextSentence = '',
+    this.sourceArticleTitle,
+    String? sourceArticleId,
+    this.isMastered = false,
     this.isSaved = false,
-    this.articleId,
+    String? articleId,
     this.savedAt,
     this.deckId,
     this.level,
-  });
+  })  : sourceArticleId = sourceArticleId ?? articleId,
+        articleId = articleId ?? sourceArticleId;
 
   WordDefinition copyWith({
     String? word,
@@ -390,12 +397,16 @@ class WordDefinition {
     String? exampleEn,
     String? exampleVi,
     String? contextSentence,
+    String? sourceArticleTitle,
+    String? sourceArticleId,
+    bool? isMastered,
     bool? isSaved,
     String? articleId,
     DateTime? savedAt,
     String? deckId,
     String? level,
   }) {
+    final nextArticleId = sourceArticleId ?? articleId ?? this.sourceArticleId ?? this.articleId;
     return WordDefinition(
       word: word ?? this.word,
       lemma: lemma ?? this.lemma,
@@ -405,8 +416,11 @@ class WordDefinition {
       exampleEn: exampleEn ?? this.exampleEn,
       exampleVi: exampleVi ?? this.exampleVi,
       contextSentence: contextSentence ?? this.contextSentence,
+      sourceArticleTitle: sourceArticleTitle ?? this.sourceArticleTitle,
+      sourceArticleId: nextArticleId,
+      isMastered: isMastered ?? this.isMastered,
       isSaved: isSaved ?? this.isSaved,
-      articleId: articleId ?? this.articleId,
+      articleId: nextArticleId,
       savedAt: savedAt ?? this.savedAt,
       deckId: deckId ?? this.deckId,
       level: level ?? this.level,
@@ -414,6 +428,11 @@ class WordDefinition {
   }
 
   factory WordDefinition.fromJson(Map<String, dynamic> json) {
+    final resolvedArticleId = json['source_article_id']?.toString() ??
+        json['sourceArticleId']?.toString() ??
+        json['article_id']?.toString() ??
+        json['articleId']?.toString();
+
     return WordDefinition(
       word: json['word'] as String? ?? '',
       lemma: json['lemma'] as String? ?? json['word'] as String? ?? '',
@@ -427,8 +446,12 @@ class WordDefinition {
       exampleVi: json['example_vi'] as String? ?? json['exampleVi'] as String? ?? '',
       contextSentence:
           json['context_sentence'] as String? ?? json['contextSentence'] as String? ?? '',
+      sourceArticleTitle: json['source_article_title'] as String? ??
+          json['sourceArticleTitle'] as String?,
+      sourceArticleId: resolvedArticleId,
+      isMastered: json['is_mastered'] == true || json['isMastered'] == true,
       isSaved: json['is_saved'] as bool? ?? json['isSaved'] as bool? ?? false,
-      articleId: json['article_id'] as String? ?? json['articleId'] as String?,
+      articleId: resolvedArticleId,
       savedAt: json['saved_at'] != null ? DateTime.tryParse(json['saved_at'].toString()) : null,
       deckId: json['deck_id'] as String? ?? json['deckId'] as String?,
       level: json['level'] as String?,
@@ -444,6 +467,9 @@ class WordDefinition {
         'example_en': exampleEn,
         'example_vi': exampleVi,
         'context_sentence': contextSentence,
+        if (sourceArticleTitle != null) 'source_article_title': sourceArticleTitle,
+        if (sourceArticleId != null) 'source_article_id': sourceArticleId,
+        'is_mastered': isMastered,
         'is_saved': isSaved,
         'article_id': articleId,
         'saved_at': savedAt?.toIso8601String(),
@@ -522,10 +548,10 @@ String formatWordMatchSeconds(int totalSeconds) {
   return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
 }
 
-/// Metadata của một bộ từ vựng theo chủ đề (đọc từ decks_index.json)
+/// Metadata của một bộ từ vựng theo chủ đề đọc báo (đọc từ decks_index.json)
 class VocabDeckMeta {
   final String id;
-  final String category; // 'toeic' | 'basic' | 'career'
+  final String category; // 'news_core' | 'headline_english' | 'technology' | 'business' | 'world' | 'science' | 'lifestyle'
   final String title;
   final String titleEn;
   final String subtitle;
@@ -548,24 +574,57 @@ class VocabDeckMeta {
     required this.wordCount,
   });
 
+  static const Set<String> newsBeatCategories = {
+    'technology',
+    'business',
+    'world',
+    'science',
+    'lifestyle',
+  };
+
+  bool get isNewsBeat => newsBeatCategories.contains(category.trim().toLowerCase());
+
+  String get newsBeatLabel {
+    switch (category.trim().toLowerCase()) {
+      case 'news_core':
+        return 'News Core';
+      case 'headline_english':
+        return 'Headline English';
+      case 'technology':
+        return 'Technology';
+      case 'business':
+        return 'Business';
+      case 'world':
+        return 'World';
+      case 'science':
+        return 'Science';
+      case 'lifestyle':
+        return 'Lifestyle';
+      default:
+        return category;
+    }
+  }
+
   static const Map<String, String> _defaultEnglishTitles = {
-    'toeic_contracts': 'Contracts & Agreements',
-    'toeic_office_meetings': 'Office & Meetings',
-    'toeic_hr_recruiting': 'HR & Recruiting',
-    'toeic_marketing_sales': 'Marketing & Sales',
-    'toeic_finance_accounting': 'Finance & Accounting',
-    'toeic_logistics_shipping': 'Logistics & Shipping',
-    'toeic_customer_warranty': 'Customer Care & Warranty',
-    'toeic_travel_hotels': 'Business Travel & Hotels',
-    'toeic_it_technology': 'IT & Systems',
-    'toeic_manufacturing_quality': 'Manufacturing & Quality',
-    'basic_daily_communication': 'Daily Communication',
-    'basic_essential_modifiers': 'Essential Modifiers (Part 1)',
-    'basic_advanced_modifiers': 'Academic Modifiers (Part 2)',
-    'career_science_health': 'Science, Health & Weather',
-    'career_world_society_p1': 'World, Society & Environment',
-    'career_world_society_p2': 'Global Affairs & Law',
-    'career_lifestyle_education_p1': 'Lifestyle & Education',
+    'news_core_essentials': 'Reporting Verbs, Transitions & Data Trends',
+    'headline_english_essentials': 'Punchy Headline Verbs & Keywords',
+    'toeic_contracts': 'Contracts & Commercial Deals',
+    'toeic_office_meetings': 'Corporate Governance & Operations',
+    'toeic_hr_recruiting': 'Labor Market & Talent',
+    'toeic_marketing_sales': 'Marketing, Brands & Revenue',
+    'toeic_finance_accounting': 'Finance, Markets & Accounting',
+    'toeic_logistics_shipping': 'Global Trade & Supply Chain',
+    'toeic_customer_warranty': 'Consumer Market & Policies',
+    'toeic_travel_hotels': 'Travel, Aviation & Hospitality',
+    'toeic_it_technology': 'Tech, Data & Cybersecurity',
+    'toeic_manufacturing_quality': 'Smart Industry & Quality Tech',
+    'basic_daily_communication': 'Society & Global Communication',
+    'basic_essential_modifiers': 'Everyday Lifestyle Modifiers',
+    'basic_advanced_modifiers': 'Analytical & Research Modifiers',
+    'career_science_health': 'Science, Medicine & Climate',
+    'career_world_society_p1': 'World Affairs & Environment',
+    'career_world_society_p2': 'Geopolitics, Law & Media',
+    'career_lifestyle_education_p1': 'Lifestyle, Education & Society',
     'career_lifestyle_culture_p2': 'Arts, Culture & Sports',
   };
 
@@ -575,7 +634,7 @@ class VocabDeckMeta {
     return _defaultEnglishTitles[id] ?? title;
   }
 
-  /// Tiêu đề tiếng Việt ngắn gọn (lược bỏ tiền tố "TOEIC 01: " / "Cơ bản 01: ").
+  /// Tiêu đề tiếng Việt ngắn gọn (lược bỏ tiền tố nhóm nếu có).
   String get vietnameseTitle {
     final idx = title.indexOf(':');
     if (idx != -1 && idx + 1 < title.length) {
@@ -586,14 +645,12 @@ class VocabDeckMeta {
 
   factory VocabDeckMeta.fromJson(Map<String, dynamic> json) {
     final id = json['id']?.toString() ?? '';
-    final category = json['category']?.toString() ?? 'basic';
+    final category = json['category']?.toString() ?? 'news_core';
     final fileName = json['file']?.toString() ?? '';
     final rawAssetPath = json['assetPath']?.toString() ?? json['asset_path']?.toString();
     final resolvedPath = (rawAssetPath != null && rawAssetPath.isNotEmpty)
         ? rawAssetPath
-        : (category == 'toeic'
-            ? 'assets/data/toeic/$fileName'
-            : 'assets/data/decks/$fileName');
+        : 'assets/data/decks/$fileName';
 
     return VocabDeckMeta(
       id: id,
@@ -619,7 +676,7 @@ class VocabDeck {
   final String id;
   final String title;
   final String subtitle;
-  final String category; // 'toeic' hoặc 'career'
+  final String category; // 'news_core' | 'headline_english' | news beat category
   final String iconKey;
   final List<WordDefinition> words;
 

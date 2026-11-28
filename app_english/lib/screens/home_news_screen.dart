@@ -1,11 +1,66 @@
 import 'package:flutter/material.dart';
 import '../models/app_models.dart';
 import '../services/article_service.dart';
+import '../services/dictionary_service.dart';
+import '../services/vocab_matcher_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/article_network_image.dart';
 import 'article_reader_screen.dart';
 
+/// Điều phối viên nhẹ giúp chuyển sang tab Khám phá báo và lọc sẵn theo chuyên mục
+/// từ bất kỳ màn hình nào (ví dụ từ Bộ từ vựng Chuyên mục).
+class HomeNewsTabCoordinator extends ChangeNotifier {
+  static final HomeNewsTabCoordinator instance = HomeNewsTabCoordinator._internal();
+  HomeNewsTabCoordinator._internal();
+
+  bool _isShellAttached = false;
+  String? _requestedCategory;
+  int _requestVersion = 0;
+
+  bool get isShellAttached => _isShellAttached;
+  String? get requestedCategory => _requestedCategory;
+  int get requestVersion => _requestVersion;
+
+  void attachShell() {
+    _isShellAttached = true;
+  }
+
+  void detachShell() {
+    _isShellAttached = false;
+  }
+
+  /// Chuẩn hóa tên chuyên mục từ vựng/tin tức sang đúng bộ lọc của HomeNewsScreen.
+  static String normalizeCategoryFilter(String rawCategory) {
+    switch (rawCategory.trim().toLowerCase()) {
+      case 'technology':
+        return 'Technology';
+      case 'science':
+        return 'Science';
+      case 'world':
+        return 'World';
+      case 'business':
+        return 'Business';
+      case 'lifestyle':
+        return 'Lifestyle';
+      default:
+        return 'All';
+    }
+  }
+
+  void openNewsCategory(String rawCategory) {
+    _requestedCategory = normalizeCategoryFilter(rawCategory);
+    _requestVersion++;
+    notifyListeners();
+  }
+}
+
 class HomeNewsScreen extends StatefulWidget {
-  const HomeNewsScreen({super.key});
+  final String? initialCategory;
+
+  const HomeNewsScreen({
+    super.key,
+    this.initialCategory,
+  });
 
   @override
   State<HomeNewsScreen> createState() => _HomeNewsScreenState();
@@ -16,12 +71,15 @@ class _HomeNewsScreenState extends State<HomeNewsScreen>
   String _selectedCategory = 'All';
   String _searchQuery = '';
   bool _isStreamingMore = false;
+  int _handledNavVersion = 0;
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _feedScrollController = ScrollController();
+  final Map<String, ArticleReadinessReport> _readinessCache = {};
 
   @override
   bool get wantKeepAlive => true;
 
-  final List<String> _categories = [
+  final List<String> _categories = const [
     'All',
     'Technology',
     'Science',
@@ -35,19 +93,91 @@ class _HomeNewsScreenState extends State<HomeNewsScreen>
   @override
   void initState() {
     super.initState();
+    if (widget.initialCategory != null && widget.initialCategory!.trim().isNotEmpty) {
+      final normalized =
+          HomeNewsTabCoordinator.normalizeCategoryFilter(widget.initialCategory!);
+      if (_categories.contains(normalized)) {
+        _selectedCategory = normalized;
+      }
+    }
+    _handledNavVersion = HomeNewsTabCoordinator.instance.requestVersion;
     _loadArticles();
     ArticleService.instance.articlesUpdateNotifier.addListener(_onArticlesUpdated);
+    DictionaryService.instance.addListener(_onDictionaryUpdated);
+    HomeNewsTabCoordinator.instance.addListener(_onExternalNavigationRequest);
+    _warmUpVocabMatcherIndex();
+  }
+
+  @override
+  void didUpdateWidget(covariant HomeNewsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialCategory != oldWidget.initialCategory &&
+        widget.initialCategory != null) {
+      final normalized =
+          HomeNewsTabCoordinator.normalizeCategoryFilter(widget.initialCategory!);
+      if (_categories.contains(normalized) && _selectedCategory != normalized) {
+        _selectedCategory = normalized;
+        _loadArticles();
+      }
+    }
   }
 
   @override
   void dispose() {
     ArticleService.instance.articlesUpdateNotifier.removeListener(_onArticlesUpdated);
+    DictionaryService.instance.removeListener(_onDictionaryUpdated);
+    HomeNewsTabCoordinator.instance.removeListener(_onExternalNavigationRequest);
     _searchController.dispose();
+    _feedScrollController.dispose();
     super.dispose();
+  }
+
+  Future<void> _warmUpVocabMatcherIndex() async {
+    try {
+      await VocabMatcherService.instance.ensureNewsDecksIndexed();
+      if (!mounted) return;
+      setState(() {
+        _readinessCache.clear();
+      });
+    } catch (_) {}
+  }
+
+  void _onDictionaryUpdated() {
+    if (!mounted) return;
+    setState(() {
+      _readinessCache.clear();
+    });
+  }
+
+  void _onExternalNavigationRequest() {
+    final coordinator = HomeNewsTabCoordinator.instance;
+    if (!mounted || coordinator.requestVersion == _handledNavVersion) return;
+    _handledNavVersion = coordinator.requestVersion;
+    final target = coordinator.requestedCategory;
+    if (target == null || !_categories.contains(target)) return;
+    setState(() {
+      _selectedCategory = target;
+    });
+    _loadArticles();
+    if (_feedScrollController.hasClients) {
+      _feedScrollController.animateTo(
+        0,
+        duration: AppMotion.normal,
+        curve: AppMotion.enter,
+      );
+    }
+  }
+
+  ArticleReadinessReport _readinessFor(Article article) {
+    return _readinessCache.putIfAbsent(
+      article.id,
+      () => VocabMatcherService.instance.analyzeArticle(article.contentEn),
+    );
   }
 
   void _onArticlesUpdated() {
     if (mounted) {
+      _readinessCache.clear();
       _loadArticles();
     }
   }
@@ -91,7 +221,7 @@ class _HomeNewsScreenState extends State<HomeNewsScreen>
           content: Text('Tin tức đã mới nhất (cập nhật $mins phút trước)'),
           duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: const Color(0xFF475569),
+          backgroundColor: AppColors.ink,
         ),
       );
       return;
@@ -105,9 +235,7 @@ class _HomeNewsScreenState extends State<HomeNewsScreen>
         ),
         duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: fetched.isNotEmpty
-            ? const Color(0xFF059669)
-            : const Color(0xFF475569),
+        backgroundColor: fetched.isNotEmpty ? AppColors.success : AppColors.inkSecondary,
       ),
     );
   }
@@ -161,74 +289,79 @@ class _HomeNewsScreenState extends State<HomeNewsScreen>
         ),
         duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: fetched.isNotEmpty
-            ? const Color(0xFF059669)
-            : const Color(0xFF475569),
+        backgroundColor: fetched.isNotEmpty ? AppColors.success : AppColors.inkSecondary,
       ),
     );
   }
 
-  Color _getCategoryColor(String cat) {
-    switch (cat.toLowerCase()) {
-      case 'technology':
-        return const Color(0xFF4F46E5); // Indigo
-      case 'science':
-        return const Color(0xFF0284C7); // Sky Blue
-      case 'world':
-        return const Color(0xFF059669); // Emerald
-      case 'business':
-        return const Color(0xFFD97706); // Amber
-      case 'lifestyle':
-        return const Color(0xFFE11D48); // Rose
-      default:
-        return const Color(0xFF475569); // Slate
-    }
+  Future<void> _handleBookmarkToggle(Article article) async {
+    final isNowB = await ArticleService.instance.toggleBookmark(article.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isNowB
+              ? 'Đã lưu vào danh sách yêu thích (Không bao giờ bị xóa tự động)!'
+              : 'Đã bỏ lưu bài báo (vẫn được giữ lại trong feed chính 3 ngày).',
+        ),
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: isNowB ? AppColors.ink : AppColors.inkSecondary,
+      ),
+    );
+  }
+
+  void _openArticleReader(Article article) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ArticleReaderScreen(article: article),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.paper,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 1,
+        backgroundColor: AppColors.paper,
+        elevation: AppElevation.none,
+        scrolledUnderElevation: AppElevation.none,
+        titleSpacing: AppSpacing.md,
         title: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(AppSpacing.xs),
               decoration: BoxDecoration(
-                color: const Color(0xFF4F46E5).withAlpha(26),
-                borderRadius: BorderRadius.circular(10),
+                color: AppColors.accentSoft,
+                borderRadius: AppRadius.panel,
+                border: Border.all(color: AppColors.accentBorder, width: AppElevation.hairlineWidth),
               ),
-              child: const Icon(Icons.newspaper_rounded, color: Color(0xFF4F46E5), size: 22),
+              child: const Icon(
+                Icons.menu_book_rounded,
+                color: AppColors.accent,
+                size: 20,
+              ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text(
                     'Tin Tức & Báo Song Ngữ',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF0F172A),
-                      letterSpacing: -0.5,
-                    ),
+                    style: AppTypography.cardHeadline.copyWith(fontSize: 18),
                   ),
                   Text(
                     'Đọc báo tiếng Anh chuẩn & Chạm tra từ',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF64748B),
-                    ),
+                    style: AppTypography.metaLabel.copyWith(fontSize: 11.5),
                   ),
                 ],
               ),
@@ -240,17 +373,24 @@ class _HomeNewsScreenState extends State<HomeNewsScreen>
             valueListenable: ArticleService.instance.isFetchingDaily,
             builder: (context, isFetching, _) {
               return Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsets.only(right: AppSpacing.md),
                 child: Material(
-                  color: isFetching
-                      ? const Color(0xFFE2E8F0)
-                      : const Color(0xFF4F46E5),
-                  borderRadius: BorderRadius.circular(20),
+                  color: isFetching ? AppColors.paperAlt : AppColors.accent,
+                  borderRadius: AppRadius.fullPill,
                   child: InkWell(
                     onTap: isFetching ? null : _reloadAllArticles,
-                    borderRadius: BorderRadius.circular(20),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    borderRadius: AppRadius.fullPill,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: AppRadius.fullPill,
+                        border: isFetching
+                            ? Border.all(color: AppColors.hairlineStrong, width: AppElevation.hairlineWidth)
+                            : null,
+                      ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -260,7 +400,7 @@ class _HomeNewsScreenState extends State<HomeNewsScreen>
                               height: 14,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Color(0xFF4F46E5),
+                                color: AppColors.accent,
                               ),
                             )
                           else
@@ -272,12 +412,9 @@ class _HomeNewsScreenState extends State<HomeNewsScreen>
                           const SizedBox(width: 5),
                           Text(
                             isFetching ? 'Đang tải...' : 'Tải lại',
-                            style: TextStyle(
+                            style: AppTypography.labelStrong.copyWith(
                               fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                              color: isFetching
-                                  ? const Color(0xFF475569)
-                                  : Colors.white,
+                              color: isFetching ? AppColors.inkSecondary : Colors.white,
                             ),
                           ),
                         ],
@@ -292,23 +429,36 @@ class _HomeNewsScreenState extends State<HomeNewsScreen>
       ),
       body: Column(
         children: [
-          // 1. THANH TÌM KIẾM BÀI BÁO
+          // 1. THANH TÌM KIẾM BÀI BÁO (Editorial Search Bar)
           Container(
-            color: Colors.white,
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            color: AppColors.paper,
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.xs,
+              AppSpacing.md,
+              AppSpacing.xs,
+            ),
             child: TextField(
               controller: _searchController,
+              style: AppTypography.bodyUi.copyWith(color: AppColors.ink),
               onChanged: (val) {
                 _searchQuery = val;
                 _loadArticles();
               },
               decoration: InputDecoration(
                 hintText: 'Tìm kiếm bài báo theo tiêu đề hoặc từ khóa...',
-                hintStyle: const TextStyle(fontSize: 13.5, color: Color(0xFF94A3B8)),
-                prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 20),
+                hintStyle: AppTypography.bodyUi.copyWith(
+                  fontSize: 13.5,
+                  color: AppColors.mutedLight,
+                ),
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  color: AppColors.muted,
+                  size: 20,
+                ),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear, size: 18),
+                        icon: const Icon(Icons.clear_rounded, size: 18, color: AppColors.muted),
                         onPressed: () {
                           _searchController.clear();
                           _searchQuery = '';
@@ -317,42 +467,59 @@ class _HomeNewsScreenState extends State<HomeNewsScreen>
                       )
                     : null,
                 filled: true,
-                fillColor: const Color(0xFFF1F5F9),
+                fillColor: AppColors.paperAlt,
                 contentPadding: const EdgeInsets.symmetric(vertical: 10),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
+                  borderRadius: AppRadius.panel,
+                  borderSide: const BorderSide(color: AppColors.hairline, width: AppElevation.hairlineWidth),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: AppRadius.panel,
+                  borderSide: const BorderSide(color: AppColors.hairline, width: AppElevation.hairlineWidth),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: AppRadius.panel,
+                  borderSide: const BorderSide(color: AppColors.accent, width: 1.4),
                 ),
               ),
             ),
           ),
 
-          // 2. BỘ LỌC CHUYÊN MỤC (Category Filter Chips)
+          // 2. BỘ LỌC CHUYÊN MỤC (Editorial Category Pills)
           Container(
-            color: Colors.white,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            color: AppColors.paper,
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.xxs,
+              AppSpacing.md,
+              AppSpacing.sm,
+            ),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: _categories.map((cat) {
                   final isSelected = _selectedCategory == cat;
                   return Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
+                    padding: const EdgeInsets.only(right: AppSpacing.xs),
                     child: ChoiceChip(
+                      key: ValueKey('home_category_chip_$cat'),
                       label: Text(
                         cat == 'All' ? 'Tất cả' : cat,
-                        style: TextStyle(
+                        style: AppTypography.metaLabel.copyWith(
                           fontSize: 13,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? Colors.white : const Color(0xFF475569),
+                          color: isSelected ? Colors.white : AppColors.inkSecondary,
                         ),
                       ),
                       selected: isSelected,
-                      selectedColor: const Color(0xFF1E293B),
-                      backgroundColor: const Color(0xFFF1F5F9),
+                      selectedColor: AppColors.ink,
+                      backgroundColor: AppColors.paperAlt,
                       showCheckmark: false,
-                      side: BorderSide.none,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      side: BorderSide(
+                        color: isSelected ? AppColors.ink : AppColors.hairline,
+                        width: AppElevation.hairlineWidth,
+                      ),
+                      shape: const RoundedRectangleBorder(borderRadius: AppRadius.fullPill),
                       onSelected: (selected) {
                         if (selected) {
                           setState(() {
@@ -368,17 +535,25 @@ class _HomeNewsScreenState extends State<HomeNewsScreen>
             ),
           ),
 
-          const Divider(height: 1, color: Color(0xFFE2E8F0)),
+          const Divider(height: 1, color: AppColors.hairline),
 
-          // 3. THANH THÔNG BÁO ĐANG CẬP NHẬT TIN MỚI (NON-BLOCKING LAZY LOADER)
+          // 3. THANH TRẠNG THÁI STREAMING TIN MỚI (Non-Blocking)
           ValueListenableBuilder<bool>(
             valueListenable: ArticleService.instance.isFetchingDaily,
             builder: (context, isFetching, child) {
               if (!isFetching) return const SizedBox.shrink();
               return Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                color: const Color(0xFFEEF2FF),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.xs,
+                ),
+                decoration: const BoxDecoration(
+                  color: AppColors.accentSoft,
+                  border: Border(
+                    bottom: BorderSide(color: AppColors.accentBorder, width: AppElevation.hairlineWidth),
+                  ),
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -387,18 +562,17 @@ class _HomeNewsScreenState extends State<HomeNewsScreen>
                       height: 14,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Color(0xFF4F46E5),
+                        color: AppColors.accent,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.xs),
                     Text(
                       _isStreamingMore
                           ? 'Đang săn thêm tin hot...'
                           : 'Đang cập nhật tin mới...',
-                      style: const TextStyle(
-                        fontSize: 12.5,
+                      style: AppTypography.metaLabel.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF4F46E5),
+                        color: AppColors.accentHover,
                       ),
                     ),
                   ],
@@ -407,31 +581,38 @@ class _HomeNewsScreenState extends State<HomeNewsScreen>
             },
           ),
 
-          // 4. DANH SÁCH BÀI BÁO (Article Cards)
+          // 4. DANH SÁCH BÀI BÁO (Hero Story #1 + Airy Editorial Feed)
           Expanded(
             child: FutureBuilder<List<Article>>(
               future: _articlesFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(
-                    child: CircularProgressIndicator(color: Color(0xFF4F46E5)),
+                    child: CircularProgressIndicator(color: AppColors.accent),
                   );
                 }
 
                 if (snapshot.hasError) {
                   return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.error_outline_rounded, size: 48, color: Colors.red),
-                        const SizedBox(height: 12),
-                        Text('Lỗi tải bài báo: ${snapshot.error}'),
-                        const SizedBox(height: 12),
-                        ElevatedButton(
-                          onPressed: _loadArticles,
-                          child: const Text('Thử lại'),
-                        ),
-                      ],
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.error_outline_rounded, size: 48, color: AppColors.error),
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            'Lỗi tải bài báo: ${snapshot.error}',
+                            textAlign: TextAlign.center,
+                            style: AppTypography.bodyUi,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          ElevatedButton(
+                            onPressed: _loadArticles,
+                            child: const Text('Thử lại'),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 }
@@ -441,29 +622,33 @@ class _HomeNewsScreenState extends State<HomeNewsScreen>
                 if (articles.isEmpty) {
                   return Center(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
-                          Icon(
-                            Icons.article_outlined,
-                            size: 56,
-                            color: Colors.grey,
-                          ),
-                          SizedBox(height: 14),
-                          Text(
-                            'Không tìm thấy bài báo nào.',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF1E293B),
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            decoration: BoxDecoration(
+                              color: AppColors.paperAlt,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: AppColors.hairline),
+                            ),
+                            child: const Icon(
+                              Icons.article_outlined,
+                              size: 40,
+                              color: AppColors.muted,
                             ),
                           ),
-                          SizedBox(height: 8),
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            'Không tìm thấy bài báo nào.',
+                            style: AppTypography.sectionTitle,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
                           Text(
                             'Hãy thử chọn chuyên mục khác hoặc kiểm tra lại kết nối mạng.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 13, color: Color(0xFF64748B), height: 1.4),
+                            style: AppTypography.metaLabel.copyWith(height: 1.45),
                           ),
                         ],
                       ),
@@ -473,364 +658,29 @@ class _HomeNewsScreenState extends State<HomeNewsScreen>
 
                 return RefreshIndicator(
                   onRefresh: _pullToRefreshNews,
-                  color: const Color(0xFF4F46E5),
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  color: AppColors.accent,
+                  backgroundColor: AppColors.surface,
+                  child: ListView.separated(
+                    controller: _feedScrollController,
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.md,
+                      AppSpacing.md,
+                      AppSpacing.xl,
+                    ),
                     itemCount: articles.length,
+                    separatorBuilder: (context, index) => Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: index == 0 ? AppSpacing.md : AppSpacing.sm,
+                      ),
+                      child: const Divider(height: 1, color: AppColors.hairline),
+                    ),
                     itemBuilder: (context, index) {
                       final article = articles[index];
-                      final catColor = _getCategoryColor(article.category);
-
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 16),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x08000000),
-                              blurRadius: 12,
-                              offset: Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => ArticleReaderScreen(article: article),
-                              ),
-                            );
-                          },
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Ảnh bìa + Badges (Đánh số #1, #2... + Danh mục + Hôm nay)
-                              Stack(
-                                children: [
-                                  ArticleNetworkImage(
-                                    imageUrl: article.imageUrl,
-                                    category: article.category,
-                                    height: 175,
-                                    width: double.infinity,
-                                    fit: BoxFit.cover,
-                                    cacheWidth: 600,
-                                  ),
-                                  // Đánh số bài báo + Danh mục
-                                  Positioned(
-                                    top: 12,
-                                    left: 12,
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        // Huy hiệu đánh số thứ tự bài báo (#1, #2, ...)
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4.5),
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xFF0F172A).withValues(alpha: 0.88),
-                                            borderRadius: BorderRadius.circular(10),
-                                            border: Border.all(
-                                              color: Colors.white.withValues(alpha: 0.35),
-                                              width: 0.8,
-                                            ),
-                                          ),
-                                          child: Text(
-                                            '#${index + 1}',
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w800,
-                                              letterSpacing: 0.5,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        // Thẻ danh mục
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
-                                          decoration: BoxDecoration(
-                                            color: catColor,
-                                            borderRadius: BorderRadius.circular(10),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: catColor.withAlpha(90),
-                                                blurRadius: 6,
-                                              ),
-                                            ],
-                                          ),
-                                          child: Text(
-                                            article.category.toUpperCase(),
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 10.5,
-                                              fontWeight: FontWeight.w800,
-                                              letterSpacing: 0.5,
-                                            ),
-                                          ),
-                                        ),
-                                        if (article.hotScore >= 65) ...[
-                                          const SizedBox(width: 6),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 4.5,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: Theme.of(context).colorScheme.primary,
-                                              borderRadius: BorderRadius.circular(10),
-                                              border: Border.all(
-                                                color: Colors.white.withValues(alpha: 0.45),
-                                                width: 0.8,
-                                              ),
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: const [
-                                                Icon(
-                                                  Icons.local_fire_department_rounded,
-                                                  size: 12,
-                                                  color: Colors.white,
-                                                ),
-                                                SizedBox(width: 3),
-                                                Text(
-                                                  'HOT',
-                                                  style: TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.w900,
-                                                    letterSpacing: 0.5,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ],
-                                    ),
-                                  ),
-                                  // Huy hiệu ngày xuất bản: "HÔM NAY" hoặc "HÔM QUA", xa hơn thì tự động biến mất
-                                  if (article.dateBadgeText != null)
-                                    Positioned(
-                                      top: 12,
-                                      right: 12,
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                        decoration: BoxDecoration(
-                                          gradient: article.dateBadgeText == 'HÔM NAY'
-                                              ? const LinearGradient(
-                                                  colors: [Color(0xFFEF4444), Color(0xFFF97316)],
-                                                )
-                                              : const LinearGradient(
-                                                  colors: [Color(0xFF475569), Color(0xFF334155)],
-                                                ),
-                                          borderRadius: BorderRadius.circular(20),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: (article.dateBadgeText == 'HÔM NAY'
-                                                      ? const Color(0xFFEF4444)
-                                                      : const Color(0xFF334155))
-                                                  .withAlpha(120),
-                                              blurRadius: 6,
-                                              offset: const Offset(0, 2),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(
-                                              article.dateBadgeText == 'HÔM NAY'
-                                                  ? Icons.bolt_rounded
-                                                  : Icons.history_rounded,
-                                              size: 13,
-                                              color: Colors.white,
-                                            ),
-                                            const SizedBox(width: 3),
-                                            Text(
-                                              article.dateBadgeText!,
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w800,
-                                                letterSpacing: 0.5,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  if (article.isBookmarked)
-                                    Positioned(
-                                      bottom: 12,
-                                      right: 12,
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFD97706),
-                                          borderRadius: BorderRadius.circular(16),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.black.withValues(alpha: 0.25),
-                                              blurRadius: 4,
-                                            ),
-                                          ],
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: const [
-                                            Icon(Icons.bookmark_rounded, size: 12, color: Colors.white),
-                                            SizedBox(width: 3),
-                                            Text(
-                                              'ĐÃ LƯU',
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w800,
-                                                letterSpacing: 0.5,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-
-                              // Nội dung tóm tắt
-                              Padding(
-                                padding: const EdgeInsets.all(16.0),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    // Tiêu đề Tiếng Anh
-                                    Text(
-                                      article.titleEn,
-                                      style: const TextStyle(
-                                        fontSize: 17,
-                                        fontWeight: FontWeight.w800,
-                                        color: Color(0xFF0F172A),
-                                        height: 1.35,
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    if (article.titleVi.isNotEmpty) ...[
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        article.titleVi,
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          color: Colors.grey.shade600,
-                                          fontStyle: FontStyle.italic,
-                                          height: 1.3,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ],
-                                    const SizedBox(height: 8),
-
-                                    // Trích đoạn ngắn
-                                    Text(
-                                      article.contentEn,
-                                      style: const TextStyle(
-                                        fontSize: 13.5,
-                                        color: Color(0xFF64748B),
-                                        height: 1.5,
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    const SizedBox(height: 14),
-
-                                    // Footer thông tin (Ngày của bài báo - KHÔNG dùng phút đọc, số từ vựng hay, Bookmark nhanh)
-                                    Row(
-                                      children: [
-                                        Icon(
-                                          article.formattedDate == 'Hôm nay'
-                                              ? Icons.fiber_new_rounded
-                                              : Icons.calendar_today_rounded,
-                                          size: 14,
-                                          color: article.formattedDate == 'Hôm nay'
-                                              ? const Color(0xFFEA580C)
-                                              : Colors.grey.shade600,
-                                        ),
-                                        const SizedBox(width: 5),
-                                        Text(
-                                          article.formattedDate,
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: article.formattedDate == 'Hôm nay'
-                                                ? FontWeight.w700
-                                                : FontWeight.w600,
-                                            color: article.formattedDate == 'Hôm nay'
-                                                ? const Color(0xFFEA580C)
-                                                : Colors.grey.shade700,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        const Icon(Icons.public_rounded, size: 14, color: Color(0xFF0284C7)),
-                                        const SizedBox(width: 4),
-                                        Flexible(
-                                          child: Text(
-                                            'Nguồn: ${article.displaySourceName}',
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600,
-                                              color: Color(0xFF0284C7),
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                        const Spacer(),
-                                        // Nút Bookmark nhanh
-                                        GestureDetector(
-                                          behavior: HitTestBehavior.opaque,
-                                          onTap: () async {
-                                            final isNowB = await ArticleService.instance.toggleBookmark(article.id);
-                                            if (context.mounted) {
-                                              ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                                              ScaffoldMessenger.of(context).showSnackBar(
-                                                SnackBar(
-                                                  content: Text(
-                                                    isNowB
-                                                        ? 'Đã lưu vào danh sách yêu thích (Không bao giờ bị xóa tự động)!'
-                                                        : 'Đã bỏ lưu bài báo (vẫn được giữ lại trong feed chính 3 ngày).',
-                                                  ),
-                                                  duration: const Duration(seconds: 2),
-                                                  behavior: SnackBarBehavior.floating,
-                                                  backgroundColor: isNowB ? const Color(0xFF1E293B) : Colors.grey.shade800,
-                                                ),
-                                              );
-                                            }
-                                          },
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                                            child: Icon(
-                                              article.isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                                              size: 21,
-                                              color: article.isBookmarked ? const Color(0xFFF59E0B) : const Color(0xFF94A3B8),
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 4),
-                                        const Icon(
-                                          Icons.arrow_forward_ios_rounded,
-                                          size: 13,
-                                          color: Color(0xFF4F46E5),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
+                      if (index == 0) {
+                        return _buildHeroArticleCard(article);
+                      }
+                      return _buildEditorialListCard(article, index);
                     },
                   ),
                 );
@@ -839,6 +689,547 @@ class _HomeNewsScreenState extends State<HomeNewsScreen>
           ),
         ],
       ),
+    );
+  }
+
+  /// Thẻ Hero nổi bật cho bài báo top/mới nhất với lớp phủ gradient đáy và chữ Serif biên tập.
+  Widget _buildHeroArticleCard(Article article) {
+    final catColor = AppColors.forCategory(article.category);
+
+    return Container(
+      decoration: AppElevation.editorialCard(
+        borderRadius: AppRadius.featureCard,
+        withSubtleLift: true,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: AppColors.surface,
+        child: InkWell(
+          onTap: () => _openArticleReader(article),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Ảnh bìa khổ lớn + Subtle bottom gradient scrim + Crisp Serif Headline
+              SizedBox(
+                height: 224,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ArticleNetworkImage(
+                      imageUrl: article.imageUrl,
+                      category: article.category,
+                      height: 224,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      cacheWidth: 600,
+                    ),
+                    // Subtle bottom gradient scrim cho chữ trắng sắc nét chuẩn editorial
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            stops: const [0.0, 0.38, 0.72, 1.0],
+                            colors: [
+                              Colors.black.withValues(alpha: 0.16),
+                              Colors.transparent,
+                              AppColors.ink.withValues(alpha: 0.72),
+                              AppColors.ink.withValues(alpha: 0.92),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Top Badges: #1 + Category + HOT + Date
+                    Positioned(
+                      top: AppSpacing.sm,
+                      left: AppSpacing.sm,
+                      right: AppSpacing.sm,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.ink.withValues(alpha: 0.85),
+                                    borderRadius: AppRadius.control,
+                                    border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+                                  ),
+                                  child: Text(
+                                    'TOP #1',
+                                    style: AppTypography.tabularNumeric.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 10.5,
+                                      letterSpacing: 0.6,
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: catColor,
+                                    borderRadius: AppRadius.control,
+                                  ),
+                                  child: Text(
+                                    article.category.toUpperCase(),
+                                    style: AppTypography.metaLabel.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 0.6,
+                                    ),
+                                  ),
+                                ),
+                                if (article.hotScore >= 65)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.accent,
+                                      borderRadius: AppRadius.control,
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.local_fire_department_rounded,
+                                          size: 12,
+                                          color: Colors.white,
+                                        ),
+                                        const SizedBox(width: 3),
+                                        Text(
+                                          'HOT',
+                                          style: AppTypography.metaLabel.copyWith(
+                                            color: Colors.white,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          if (article.dateBadgeText != null) ...[
+                            const SizedBox(width: 6),
+                            _buildDateBadge(article.dateBadgeText!),
+                          ],
+                        ],
+                      ),
+                    ),
+                    // Bottom Headline over scrim
+                    Positioned(
+                      left: AppSpacing.md,
+                      right: AppSpacing.md,
+                      bottom: AppSpacing.md,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            article.titleEn,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.readerHeadline.copyWith(
+                              fontSize: 21,
+                              height: 1.24,
+                              color: Colors.white,
+                            ),
+                          ),
+                          if (article.titleVi.isNotEmpty) ...[
+                            const SizedBox(height: 5),
+                            Text(
+                              article.titleVi,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.subtitleTranslated.copyWith(
+                                fontSize: 13,
+                                color: Colors.white.withValues(alpha: 0.86),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Editorial Excerpt & Readiness Pill & Metadata Footer
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      article.contentEn,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodyUi.copyWith(
+                        fontSize: 13.5,
+                        color: AppColors.muted,
+                        height: 1.48,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    _buildReadinessPill(article),
+                    const SizedBox(height: AppSpacing.sm),
+                    const Divider(height: 1, color: AppColors.hairline),
+                    const SizedBox(height: AppSpacing.xs),
+                    _buildArticleFooterRow(article),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Thẻ bài báo trong danh sách thoáng đãng kiểu Apple News / Medium:
+  /// Tiêu đề Serif bên trái + Thumbnail bo góc 1:1 bên phải + đường viền hairline 1px.
+  Widget _buildEditorialListCard(Article article, int index) {
+    final catColor = AppColors.forCategory(article.category);
+
+    return Container(
+      decoration: AppElevation.editorialCard(borderRadius: AppRadius.card),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: AppColors.surface,
+        child: InkWell(
+          onTap: () => _openArticleReader(article),
+          child: Padding(
+            padding: AppSpacing.cardPadding,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 1. Metadata Top Bar (#Index • Category • HOT • Date Badge)
+                Row(
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Text(
+                            '#${index + 1}',
+                            style: AppTypography.tabularNumeric.copyWith(
+                              fontSize: 12,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: catColor,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          Flexible(
+                            child: Text(
+                              article.category.toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.metaLabel.copyWith(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: catColor,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                          ),
+                          if (article.hotScore >= 65) ...[
+                            const SizedBox(width: AppSpacing.xs),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: AppColors.accentSoft,
+                                borderRadius: AppRadius.control,
+                                border: Border.all(color: AppColors.accentBorder),
+                              ),
+                              child: Text(
+                                'HOT',
+                                style: AppTypography.metaLabel.copyWith(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.accent,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    if (article.dateBadgeText != null) ...[
+                      const SizedBox(width: AppSpacing.xs),
+                      _buildDateBadge(article.dateBadgeText!, compact: true),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+
+                // 2. Editorial Split Row: Serif Title & Subtitle (left) + 100x100 Thumbnail (right)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            article.titleEn,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.cardHeadline.copyWith(
+                              fontSize: 16.5,
+                              height: 1.28,
+                            ),
+                          ),
+                          if (article.titleVi.isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.xxs),
+                            Text(
+                              article.titleVi,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.subtitleTranslated.copyWith(fontSize: 12.5),
+                            ),
+                          ],
+                          const SizedBox(height: 6),
+                          Text(
+                            article.contentEn,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.bodyUi.copyWith(
+                              fontSize: 13,
+                              color: AppColors.muted,
+                              height: 1.42,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          _buildReadinessPill(article),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Stack(
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            borderRadius: AppRadius.panel,
+                            border: Border.all(
+                              color: AppColors.hairline,
+                              width: AppElevation.hairlineWidth,
+                            ),
+                          ),
+                          child: ArticleNetworkImage(
+                            imageUrl: article.imageUrl,
+                            category: article.category,
+                            width: 102,
+                            height: 102,
+                            fit: BoxFit.cover,
+                            cacheWidth: 600,
+                            borderRadius: AppRadius.panel,
+                          ),
+                        ),
+                        if (article.isBookmarked)
+                          Positioned(
+                            top: 6,
+                            right: 6,
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: const BoxDecoration(
+                                color: AppColors.warning,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.bookmark_rounded,
+                                size: 12,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: AppSpacing.sm),
+                const Divider(height: 1, color: AppColors.hairline),
+                const SizedBox(height: AppSpacing.xs),
+
+                // 3. Clean Editorial Footer Row
+                _buildArticleFooterRow(article),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Pill nhỏ gọn hiển thị mức độ sẵn sàng đọc hiểu ("Reading Readiness") tính từ VocabMatcherService.
+  Widget _buildReadinessPill(Article article) {
+    if (article.contentEn.trim().isEmpty) return const SizedBox.shrink();
+    final report = _readinessFor(article);
+    if (report.totalLexicalWords <= 0) return const SizedBox.shrink();
+
+    final int pct = report.readinessPercent.round();
+    final int newWords = report.targetCount;
+    final String summaryText;
+    if (newWords > 0) {
+      summaryText = 'Hiểu ~$pct% · $newWords từ mới';
+    } else if (report.learningCount > 0) {
+      summaryText = 'Hiểu ~$pct% · ${report.learningCount} đang ôn';
+    } else {
+      summaryText = 'Hiểu ~$pct% · Sẵn sàng đọc';
+    }
+
+    final bool isHighReadiness = pct >= 90 && newWords <= 2;
+    final Color bg = isHighReadiness ? AppColors.successSoft : AppColors.paperAlt;
+    final Color border = isHighReadiness ? AppColors.successBorder : AppColors.hairline;
+    final Color fg = isHighReadiness ? AppColors.success : AppColors.inkSecondary;
+
+    return Container(
+      key: ValueKey('readiness_pill_${article.id}'),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: AppRadius.fullPill,
+        border: Border.all(color: border, width: AppElevation.hairlineWidth),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isHighReadiness ? Icons.auto_awesome_rounded : Icons.menu_book_outlined,
+            size: 12,
+            color: fg,
+          ),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              summaryText,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.metaLabel.copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: fg,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDateBadge(String badgeText, {bool compact = false}) {
+    final isToday = badgeText == 'HÔM NAY';
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 7 : 9,
+        vertical: compact ? 2.5 : 4,
+      ),
+      decoration: BoxDecoration(
+        color: isToday ? AppColors.warningSoft : AppColors.paperAlt,
+        borderRadius: AppRadius.fullPill,
+        border: Border.all(
+          color: isToday ? AppColors.warningBorder : AppColors.hairlineStrong,
+          width: AppElevation.hairlineWidth,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isToday ? Icons.bolt_rounded : Icons.history_rounded,
+            size: compact ? 11 : 12.5,
+            color: isToday ? AppColors.warning : AppColors.muted,
+          ),
+          const SizedBox(width: 3),
+          Text(
+            badgeText,
+            style: AppTypography.metaLabel.copyWith(
+              color: isToday ? AppColors.warning : AppColors.inkSecondary,
+              fontSize: compact ? 9.5 : 10,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.4,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildArticleFooterRow(Article article) {
+    final isToday = article.formattedDate == 'Hôm nay';
+    return Row(
+      children: [
+        Icon(
+          isToday ? Icons.fiber_new_rounded : Icons.calendar_today_rounded,
+          size: 13.5,
+          color: isToday ? AppColors.warning : AppColors.muted,
+        ),
+        const SizedBox(width: 4),
+        Text(
+          article.formattedDate,
+          style: AppTypography.metaLabel.copyWith(
+            fontSize: 12,
+            fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
+            color: isToday ? AppColors.warning : AppColors.muted,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        const Icon(Icons.public_rounded, size: 13.5, color: AppColors.accent),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Text(
+            'Nguồn: ${article.displaySourceName}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.metaLabel.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppColors.accent,
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _handleBookmarkToggle(article),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+            child: Icon(
+              article.isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+              size: 20,
+              color: article.isBookmarked ? AppColors.warning : AppColors.mutedLight,
+            ),
+          ),
+        ),
+        const SizedBox(width: 2),
+        const Icon(
+          Icons.arrow_forward_ios_rounded,
+          size: 12.5,
+          color: AppColors.muted,
+        ),
+      ],
     );
   }
 }

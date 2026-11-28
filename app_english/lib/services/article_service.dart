@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/app_models.dart';
 import 'dictionary_service.dart';
+import 'rss_article_resolver.dart';
 
 /// Top-level helper chạy `extractArticleContentPure` trong Isolate riêng
 /// (không capture closure `async` / `Future` để tránh lỗi unsendable `_Future`).
@@ -2599,18 +2600,30 @@ class ArticleService {
     } catch (_) {}
   }
 
-  /// Dịch bài báo từ URL (Tự động ưu tiên backend nếu có máy tính, hoặc cào & dịch độc lập 100% trên điện thoại)
+  /// Dịch bài báo từ URL (Tự động kiểm tra Smart URL Safety Guard trước khi gọi backend/Gemini hoặc dịch độc lập)
   Future<Article> translateUrl({
     required String url,
     required String category,
     String? geminiApiKey,
+    void Function(String resolvedUrl, String? resolvedTitle)?
+        onAutoResolvedFromIndex,
   }) async {
+    // 0. Smart URL Safety Guard: kiểm tra nội dung bài viết & tự phân giải nếu là trang chủ/chuyên mục
+    final guardResult = await RssArticleResolver.instance.resolveAndGuardArticleUrl(
+      rawUrl: url,
+      category: category,
+    );
+    final effectiveUrl = guardResult.resolvedUrl;
+    if (guardResult.wasAutoResolved) {
+      onAutoResolvedFromIndex?.call(effectiveUrl, guardResult.resolvedTitle);
+    }
+
     // 1. Thử gọi API Backend (nếu máy tính đang bật và cùng mạng Wi-Fi)
     final baseUrl = await getWorkingBaseUrl(checkTimeout: const Duration(seconds: 2));
     if (baseUrl != null) {
       try {
         final payloadMap = <String, dynamic>{
-          'url': url,
+          'url': effectiveUrl,
           'category': category,
         };
         if (geminiApiKey != null && geminiApiKey.isNotEmpty) {
@@ -2639,9 +2652,10 @@ class ArticleService {
     // 2. Chế độ cào & dịch độc lập hoàn toàn trực tiếp trên điện thoại (Standalone Client-Side)
     // Người dùng không cần bật máy tính, không cần chạy 'node server.js'
     return await _translateUrlClientSide(
-      url: url,
+      url: effectiveUrl,
       category: category,
       geminiApiKey: geminiApiKey,
+      prevalidatedGuard: guardResult,
     );
   }
 
@@ -2650,38 +2664,16 @@ class ArticleService {
     required String url,
     required String category,
     String? geminiApiKey,
+    UrlSafetyGuardResult? prevalidatedGuard,
   }) async {
-    final uri = Uri.tryParse(url.trim());
-    if (uri == null || !uri.hasScheme) {
-      throw Exception('Đường dẫn URL không hợp lệ: $url');
-    }
-
-    // 1. Tải mã nguồn HTML của trang báo
-    http.Response response;
-    try {
-      response = await http
-          .get(uri, headers: browserHeaders)
-          .timeout(const Duration(seconds: 22));
-    } on TimeoutException catch (_) {
-      throw Exception('Quá thời gian chờ tải trang báo. Vui lòng kiểm tra lại kết nối mạng.');
-    } on SocketException catch (e) {
-      throw Exception('Không thể kết nối mạng tới trang báo: ${e.message}');
-    } on http.ClientException catch (e) {
-      throw Exception('Lỗi truy cập trang báo: ${e.message}');
-    } catch (e) {
-      throw Exception('Không thể truy cập trang báo (vui lòng kiểm tra kết nối mạng): $e');
-    }
-
-    if (response.statusCode != 200) {
-      throw Exception('Trang báo phản hồi mã lỗi ${response.statusCode}. Không thể tải nội dung.');
-    }
-
-    String html;
-    try {
-      html = utf8.decode(response.bodyBytes);
-    } catch (_) {
-      html = response.body;
-    }
+    final guardResult = prevalidatedGuard ??
+        await RssArticleResolver.instance.resolveAndGuardArticleUrl(
+          rawUrl: url,
+          category: category,
+        );
+    final effectiveUrl = guardResult.resolvedUrl;
+    final uri = Uri.parse(effectiveUrl);
+    final html = guardResult.html;
 
     // 2. Trích xuất Tiêu đề (Title)
     String rawTitle = '';
@@ -2748,59 +2740,8 @@ class ArticleService {
       sourceName = uri.host.replaceFirst('www.', '').replaceFirst('m.', '');
     }
 
-    // 5. Làm sạch HTML và trích xuất các đoạn văn bản (Paragraphs)
-    final cleanedHtml = html
-        .replaceAll(RegExp(r'<script[^>]*>[\s\S]*?</script>', caseSensitive: false), '')
-        .replaceAll(RegExp(r'<style[^>]*>[\s\S]*?</style>', caseSensitive: false), '')
-        .replaceAll(RegExp(r'<header[^>]*>[\s\S]*?</header>', caseSensitive: false), '')
-        .replaceAll(RegExp(r'<footer[^>]*>[\s\S]*?</footer>', caseSensitive: false), '')
-        .replaceAll(RegExp(r'<nav[^>]*>[\s\S]*?</nav>', caseSensitive: false), '')
-        .replaceAll(RegExp(r'<aside[^>]*>[\s\S]*?</aside>', caseSensitive: false), '')
-        .replaceAll(RegExp(r'<!--[\s\S]*?-->'), '');
-
-    final pRegex = RegExp(r'<p[^>]*>([\s\S]*?)</p>', caseSensitive: false);
-    final paragraphMatches = pRegex.allMatches(cleanedHtml);
-    final rawParagraphs = <String>[];
-
-    for (final match in paragraphMatches) {
-      final inner = match.group(1) ?? '';
-      final textOnly = inner.replaceAll(RegExp(r'<[^>]+>'), '');
-      final unescaped = _unescapeHtml(textOnly).trim();
-
-      if (unescaped.length < 35) continue;
-      final lower = unescaped.toLowerCase();
-      if (lower.startsWith('advertisement') ||
-          lower.startsWith('copyright') ||
-          lower.startsWith('all rights reserved') ||
-          lower.startsWith('follow us') ||
-          lower.startsWith('sign up') ||
-          lower.startsWith('subscribe') ||
-          lower.contains('cookie policy') ||
-          lower.contains('terms of service')) {
-        continue;
-      }
-      rawParagraphs.add(unescaped);
-    }
-
-    if (rawParagraphs.length < 2) {
-      final descMatch = RegExp(
-        r'''<meta\s+(?:property|name)=["'](?:og:description|description)["']\s+content=["'](.*?)["']''',
-        caseSensitive: false,
-        dotAll: true,
-      ).firstMatch(html);
-      if (descMatch != null) {
-        final d = _unescapeHtml(descMatch.group(1) ?? '').trim();
-        if (d.isNotEmpty && !rawParagraphs.contains(d)) {
-          rawParagraphs.insert(0, d);
-        }
-      }
-    }
-
-    if (rawParagraphs.isEmpty) {
-      throw Exception('Không trích xuất được nội dung bài báo. Trang web có thể yêu cầu đăng nhập hoặc chặn cào tự động.');
-    }
-
-    final selectedParagraphs = rawParagraphs.take(20).toList();
+    // 5. Sử dụng các đoạn văn bản sạch đã được Smart URL Safety Guard kiểm chứng
+    final selectedParagraphs = guardResult.paragraphs.take(20).toList();
 
     // 6. Nhận diện ngôn ngữ gốc (Tiếng Anh hay Tiếng Việt)
     final combinedSample = '$rawTitle ${selectedParagraphs.take(3).join(' ')}';
@@ -2874,7 +2815,7 @@ class ArticleService {
       titleVi: titleVi,
       category: category,
       imageUrl: imageUrl,
-      sourceUrl: url,
+      sourceUrl: effectiveUrl,
       sourceName: sourceName,
       contentEn: contentEn,
       contentVi: contentVi,

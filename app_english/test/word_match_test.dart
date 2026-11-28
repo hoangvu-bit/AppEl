@@ -7,6 +7,7 @@ import 'package:app_english/screens/saved_words_screen.dart';
 import 'package:app_english/screens/word_match_game_screen.dart';
 import 'package:app_english/screens/word_match_setup_screen.dart';
 import 'package:app_english/services/dictionary_service.dart';
+import 'package:app_english/widgets/mascot_widget.dart';
 import 'package:app_english/widgets/word_match_mascot.dart';
 
 void main() {
@@ -323,8 +324,11 @@ void main() {
       expect(find.text('⚡ Tia Chớp'), findsOneWidget);
       expect(find.text('🔥 Bàn Tay Vàng'), findsOneWidget);
 
-      final resultMascot = tester.widget<WordMatchMascot>(find.byType(WordMatchMascot));
-      expect(resultMascot.mood, MascotMood.victory);
+      final resultScoop = tester.widget<MascotWidget>(
+        find.byKey(const ValueKey('word_match_result_scoop_celebrate')),
+      );
+      expect(resultScoop.pose, ScoopPose.celebrate);
+      expect(resultScoop.mode, MascotMotionMode.float);
     });
 
     testWidgets('WordMatchMascot renders cleanly across all 5 puppy moods', (tester) async {
